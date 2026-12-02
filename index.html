@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta property="og:title" content="비밀편지"><meta property="og:description" content="비밀 편지가 도착했어요. 비밀펜으로 확인해보세요."><meta name="description" content="비밀펜으로 쓰고, 불을 끄고 비춰 읽는 쪽지 — @studio.whynot"><meta name="format-detection" content="telephone=no,email=no">
 <title>비밀편지</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap" rel="stylesheet">
@@ -20,6 +21,9 @@ button{font:inherit}
 #stage{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;min-height:640px;margin:0 auto;overflow:hidden;overflow:clip;background:#e7e2d8;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .34 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 #stage.title{cursor:pointer}
+#enterB{position:absolute;inset:0;z-index:6;border:0;padding:0;margin:0;background:transparent;cursor:pointer}
+#glowTitle{text-decoration:none}
+#glowTitle .by{pointer-events:auto;color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .paper{background-color:#f6f2e9;background-image:var(--tex,none);background-size:256px 256px;background-position:0 0}
 .pback{background-color:#faf8f3;background-image:var(--tex,none);background-size:256px 256px}
 .shade{box-shadow:inset -14px -10px 24px -18px rgba(90,70,40,.18)}
@@ -124,7 +128,8 @@ button{font:inherit}
 .toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:20;background:#4e453c;color:#fff;border-radius:999px;padding:6px 16px;font-size:19px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 </style></head><body>
-<div id="stage" class="dark on title" role="button" aria-label="비밀편지. 누르면 불이 켜지고 쓸 수 있어요" tabindex="0">
+<div id="stage" class="dark on title">
+  <button id="enterB" type="button" aria-label="비밀편지. 누르면 불이 켜지고 쓸 수 있어요"></button>
   <button class="logo" id="logo" type="button" aria-label="처음 화면으로"><span>비밀</span><span>편지</span></button>
   <button id="cord" class="hidden" type="button" aria-label="조명 켜기" aria-pressed="true"><span class="tip">클릭!</span></button>
 
@@ -158,7 +163,7 @@ button{font:inherit}
   <div class="pback" aria-hidden="true" style="position:absolute;left:0;top:0;width:3px;height:3px;opacity:.02;pointer-events:none"></div>
   <div id="dark"></div>
   <svg id="beam" aria-hidden="true"><defs><linearGradient id="bg" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8b98ff" stop-opacity=".55"/><stop offset="1" stop-color="#3946ff" stop-opacity=".05"/></linearGradient></defs><polygon id="beamP" fill="url(#bg)"/></svg>
-  <div id="glow"><div class="txt hidden" id="glowText"></div><div id="glowTitle"><span class="t1">비밀</span><span class="t2">편지</span><span class="by">@studio.whynot 제작</span></div></div>
+  <div id="glow"><div class="txt hidden" id="glowText"></div><div id="glowTitle"><span class="t1">비밀</span><span class="t2">편지</span><a class="by" id="byLink" href="https://www.instagram.com/studio.whynot/" target="_blank" rel="noopener">@studio.whynot 제작</a></div></div>
   <div id="lamp" class="pen" tabindex="-1" role="slider" aria-label="비밀펜. 잡고 움직여서 비춰요. 방향키로도 움직여요">
     <div class="led"></div><button class="sw" id="sw" type="button" aria-label="비밀펜 불 켜기" aria-pressed="true"></button>
   </div>
@@ -216,11 +221,11 @@ function tearClip(){const pts=['16px 0','100% 0','100% 100%'];let y=100;const se
 /* ---------- light ---------- */
 const lamp=$('lamp'),dark=$('dark'),glow=$('glow'),beamP=$('beamP');
 const L={x:0,y:0,on:true,drag:null,target:null};const ANG=-30*Math.PI/180,DIR={x:Math.sin(ANG),y:-Math.cos(ANG)};
-const RX=()=>mode==='title'?Math.min(96,stage.clientWidth*.25):Math.min(112,stage.clientWidth*.29),RY=()=>RX()*.86,DIST=()=>RX()*1.5;
+const RX=()=>mode==='title'?Math.min(96,stage.clientWidth*.25):mode==='read'?Math.min(74,stage.clientWidth*.19):Math.min(112,stage.clientWidth*.29),RY=()=>RX()*.86,DIST=()=>RX()*1.5;
 function grad(x,y){const rx=RX(),ry=RY();return L.on?`radial-gradient(ellipse ${rx}px ${ry}px at ${x}px ${y}px,rgba(125,138,255,.32) 0%,rgba(70,85,255,.58) 38%,rgba(30,40,220,.8) 70%,rgba(8,12,70,.82) 88%,rgba(6,10,40,.84) 100%)`:'rgba(6,10,40,.84)'}
 function placeGlow(){const t=L.target;if(!t)return;const r=srect(t);Object.assign(glow.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'})}
 function paintSpot(sx,sy){dark.style.background=grad(sx,sy);const gx=sx-(parseFloat(glow.style.left)||0),gy=sy-(parseFloat(glow.style.top)||0),m=`radial-gradient(ellipse ${RX()}px ${RY()}px at ${gx}px ${gy}px,#000 40%,rgba(0,0,0,.45) 75%,transparent 100%)`;glow.style.webkitMaskImage=m;glow.style.maskImage=m;
- if(stage.classList.contains('reading')&&stage.classList.contains('dark')){const fs=$('foldScene'),k=L.on?`radial-gradient(ellipse ${RX()}px ${RY()}px at ${sx}px ${sy}px,#000 30%,rgba(0,0,0,.55) 66%,rgba(0,0,0,.1) 100%),linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.1))`:'linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.1))';fs.style.webkitMaskImage=k;fs.style.maskImage=k}}
+ if(stage.classList.contains('reading')&&stage.classList.contains('dark')){const fs=$('foldScene'),k=L.on?`radial-gradient(ellipse ${RX()}px ${RY()}px at ${sx}px ${sy}px,#000 30%,rgba(0,0,0,.55) 66%,rgba(0,0,0,.06) 100%),linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.06))`:'linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.06))';fs.style.webkitMaskImage=k;fs.style.maskImage=k}}
 function paint(){lamp.style.left=(L.x-lamp.offsetWidth*.52)+'px';lamp.style.top=L.y+'px';lamp.style.transform=`rotate(${ANG*180/Math.PI}deg)`;
  const d=DIST(),sx=L.x+DIR.x*d,sy=L.y+DIR.y*d;paintSpot(sx,sy);
  if(L.on){const px=-DIR.y,py=DIR.x,rx=RX()*.85;beamP.setAttribute('points',[[L.x-px*6,L.y-py*6],[L.x+px*6,L.y+py*6],[sx+px*rx,sy+py*rx],[sx-px*rx,sy-py*rx]].map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '));const g=$('bg');g.setAttribute('x1',L.x);g.setAttribute('y1',L.y);g.setAttribute('x2',sx);g.setAttribute('y2',sy)}}
@@ -254,7 +259,7 @@ function titleLoop(now){if(mode!=='title')return;const W=wp(),t=(now-t0)/1000;le
  const A=W[i].p,B=W[(i+1)%W.length].p;let x,y;if(tt<W[i].hold){x=A[0];y=A[1]}else{const u=ease((tt-W[i].hold)/MOVE);x=A[0]+(B[0]-A[0])*u;y=A[1]+(B[1]-A[1])*u}
  x+=Math.sin(t*1.3)*3;y+=Math.cos(t*1.1)*2;paintSpot(x,y);requestAnimationFrame(titleLoop)}
 function setMode(m){mode=m;stage.classList.toggle('title',m==='title');
- if(m==='title'){stage.setAttribute('role','button');stage.tabIndex=0}else{stage.removeAttribute('role');stage.removeAttribute('aria-label');stage.tabIndex=-1}
+ $('enterB').classList.toggle('hidden',m!=='title');
  $('glowTitle').classList.toggle('hidden',m!=='title');$('glowText').classList.toggle('hidden',m==='title');$('ph').classList.toggle('hidden',m==='title');
  $('book').classList.toggle('hidden',m==='read');$('foldScene').classList.toggle('hidden',m!=='fold'&&m!=='read');
  $('rPage').classList.add('hidden');$('readUI').classList.add('hidden');$('readHint').classList.add('hidden');
@@ -312,7 +317,8 @@ let fadingIn=false;
 function enter(){if(mode!=='title')return;click();const c=$('cord');c.classList.add('pull');setTimeout(()=>c.classList.remove('pull'),230);fadingIn=true;stage.classList.add('entering');dark.style.transition=glow.style.transition='opacity 1.8s cubic-bezier(.4,0,.2,1)';
  setMode('write');$('glowTitle').classList.remove('hidden');$('glowText').classList.add('hidden');goLight();penState();
  setTimeout(()=>{fadingIn=false;dark.style.transition=glow.style.transition='';stage.classList.remove('entering');if(mode!=='title'){$('glowTitle').classList.add('hidden');$('glowText').classList.remove('hidden')}},1900);setTimeout(()=>ta.focus({preventScroll:true}),1300)}
-stage.addEventListener('click',enter);
+$('enterB').addEventListener('click',e=>{e.stopPropagation();enter()});
+$('byLink').addEventListener('click',e=>e.stopPropagation());
 stage.addEventListener('keydown',e=>{if(mode==='title'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();enter()}});
 
 /* ---------- 2. write: ink appears stroke by stroke under the nib ---------- */
@@ -345,12 +351,16 @@ function penState(){if(mode!=='write')return;const focused=document.activeElemen
 /* keyboard: keep the line being written above the keyboard by sliding the notebook up */
 function kbFit(){const book=$('book'),vv=window.visualViewport;
  if(mode!=='write'||document.activeElement!==ta||!vv){if(window.scrollY||window.scrollX)scrollTo(0,0);if(book.dataset.shift){book.dataset.shift='';book.style.transform='';stage.classList.remove('kb')}return}
+ if(window.scrollY||window.scrollX)scrollTo(0,0);
  const cur=+book.dataset.shift||0,pr=page.getBoundingClientRect(),top=pr.top+cur,bot=top+page.clientHeight,c=caretAt(ta.selectionEnd??ta.value.length),visTop=vv.offsetTop+10,visBot=vv.offsetTop+vv.height-12,LH=27;
- let shift;
+ let shift=cur;
  if(bot-top<=visBot-visTop)shift=Math.min(Math.max(0,bot-visBot),Math.max(0,top-visTop));
- else{const cy=top+c.y;shift=Math.max(0,cy+LH*1.5-visBot);shift=Math.min(shift,Math.max(0,cy-LH*1.5-visTop))}
- shift=Math.round(shift);if(shift===cur)return;book.dataset.shift=shift||'';book.style.transform=shift?`translateY(${-shift}px)`:'';stage.classList.toggle('kb',shift>0)}
-if(window.visualViewport)for(const ev of['resize','scroll'])visualViewport.addEventListener(ev,()=>requestAnimationFrame(kbFit));
+ else{const cy=top+c.y-cur,lo=cy-LH*1.3,hi=cy+LH*1.6; /* caret band on screen with the current shift */
+  if(hi>visBot)shift=cur+(hi-visBot)+LH*1.5;else if(lo<visTop)shift=cur-(visTop-lo)-LH*1.5;
+  shift=Math.max(0,Math.min(shift,page.clientHeight))}
+ shift=Math.round(shift);if(Math.abs(shift-cur)<2)return;book.dataset.shift=shift||'';book.style.transform=shift?`translateY(${-shift}px)`:'';stage.classList.toggle('kb',shift>0)}
+let kbT=0;
+if(window.visualViewport)for(const ev of['resize','scroll'])visualViewport.addEventListener(ev,()=>{clearTimeout(kbT);kbT=setTimeout(kbFit,120)});
 ta.addEventListener('input',()=>{if(ta.scrollHeight>ta.clientHeight+2){ta.value=lastVal;toast('종이가 다 찼어요');renderInk(false);return}
  if(ta.value!==lastVal)pencil();lastVal=ta.value;renderInk(false);penState()});
 for(const ev of['focus','blur','keyup','click','compositionend'])ta.addEventListener(ev,()=>requestAnimationFrame(penState));
@@ -366,7 +376,7 @@ $('cord').addEventListener('click',e=>{e.stopPropagation();const c=$('cord');sta
  cordAria();penState()});
 function untear(){page.getAnimations().forEach(a=>a.cancel());$('book').getAnimations().forEach(a=>a.cancel());page.style.opacity='';page.style.transform='';$('book').style.opacity=''}
 $('logo').addEventListener('click',e=>{e.stopPropagation();if(mode!=='write'&&mode!=='read')return;click();ta.blur();untear();wPen.classList.add('gone');penShown=false;sendB.classList.remove('show');
- stage.classList.remove('reading','penIn','invite');clearReadMask();$('glowText').style.visibility='';if(F)F.busy=false;
+ stage.classList.remove('reading','penIn','invite');clearReadMask();G.receiver=false;$('glowText').style.visibility='';if(F)F.busy=false;
  L.target=page;dark.style.transition='opacity 1.4s cubic-bezier(.4,0,.2,1)';setMode('title');stage.classList.add('dark');setOn(true);placeGlow();requestAnimationFrame(titleLoop);cordAria();
  setTimeout(()=>{dark.style.transition=''},1500)});
 function resetPage(){page.getAnimations().forEach(a=>a.cancel());ink.getAnimations().forEach(a=>a.cancel());page.classList.remove('tearing');$('book').getAnimations().forEach(a=>a.cancel());page.style.clipPath='';page.style.opacity='';page.style.transform='';$('book').style.opacity='';ta.value='';lastVal='';renderInk(false);penState()}
@@ -444,11 +454,17 @@ fb.addEventListener('click',e=>{e.stopPropagation();if(!F)return;if(F.busy){F.q=
  if(mode==='read'){if(!F.hist.length)return;F.busy=true;const go=()=>{const D=F.q>0?520:1150;if(F.q>0)F.q--;unfoldStep(D,()=>{F.busy=false;if(!F.hist.length){F.q=0;opened()}else if(F.q>0){F.busy=true;go()}})};go();return}
  if(F.step>=NSTEP)return;F.busy=true;doFold()});
 function placeRewrite(){const b=bbox(),r=$('noteTop');r.style.left=(F.ox+F.dx+(b.x0+b.x1)/2).toFixed(1)+'px';r.style.top=Math.max(64,F.oy+F.dy+b.y0-50).toFixed(1)+'px';$('sentUI').style.top=(F.oy+F.dy+b.y1+26).toFixed(1)+'px'}
-function finishFold(){$('foldHint').style.opacity=0;F.final=F.pieces;F.finalHist=F.hist.slice();placeRewrite();setTimeout(()=>$('noteTop').classList.add('show'),700);
- setTimeout(()=>{const code=Array.from({length:7},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');G.link='https://secretpen.app/l/'+code;
+/* links: short /l/<id> from the server; if that is out of reach the letter rides in the link itself */
+const SITE='https://secretpen.vercel.app';
+const b64u={enc:t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))};
+function makeLink(text){if(G.linkFor===text&&G.linkP)return G.linkP;G.linkFor=text;
+ G.linkP=fetch('/api/letter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:text})}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j.id)throw 0;return SITE+'/l/'+j.id}).catch(()=>SITE+'/#t='+b64u.enc(text));
+ G.linkP.then(l=>G.link=l);return G.linkP}
+function finishFold(){$('foldHint').style.opacity=0;F.final=F.pieces;F.finalHist=F.hist.slice();placeRewrite();setTimeout(()=>$('noteTop').classList.add('show'),700);makeLink(G.letter);
+ setTimeout(()=>{
 $('copyT').textContent='링크 복사하기';$('sentUI').classList.remove('hidden');
   $('sentUI').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'})},700)}
-$('copyB').addEventListener('click',e=>{e.stopPropagation();const msg='비밀 편지가 도착했어요. 비밀펜으로 확인해보세요.\n'+G.link,done=()=>{$('copyT').textContent='복사했어요!';setTimeout(()=>$('copyT').textContent='링크 복사하기',2200)},fail=()=>toast('복사가 막혔어요');
+$('copyB').addEventListener('click',async e=>{e.stopPropagation();$('copyT').textContent='링크 만드는 중…';const link=await makeLink(G.letter);const msg='비밀 편지가 도착했어요. 비밀펜으로 확인해보세요.\n'+link,done=()=>{$('copyT').textContent='복사했어요!';setTimeout(()=>$('copyT').textContent='링크 복사하기',2200)},fail=()=>toast('복사가 막혔어요');
  try{navigator.clipboard.writeText(msg).then(done,()=>{fallbackCopy(msg)?done():fail()})}catch(_){fallbackCopy(msg)?done():fail()}});
 function fallbackCopy(t){try{const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();return ok}catch(_){return false}}
 
@@ -473,15 +489,33 @@ function backToEdit(){page.getAnimations().forEach(a=>a.cancel());const bk=$('bo
 function startRead(){stage.classList.add('reading');$('noteTop').classList.remove('show');$('sentUI').classList.add('hidden');
  F.pieces=F.final;F.hist=F.finalHist.slice();F.step=NSTEP;renderFold();fit(F.pieces,0);
  setMode('read');L.target=fb;$('glowText').textContent=G.letter;$('glowText').style.visibility='hidden';placeGlow();
- placeRewrite();$('readHint').style.top=$('sentUI').style.top;$('readHint').classList.remove('hidden');$('readHint').style.opacity=0;requestAnimationFrame(()=>$('readHint').style.opacity=1)}
+ placeRewrite();$('readHint').style.top=$('sentUI').style.top;$('meToo').textContent=G.receiver?'나도 보내기':'미리 보기 끝내기';if(G.receiver)$('readUI').classList.remove('hidden');$('readHint').classList.remove('hidden');$('readHint').style.opacity=0;requestAnimationFrame(()=>$('readHint').style.opacity=1)}
 $('previewB').addEventListener('click',e=>{e.stopPropagation();startRead()});
+/* opened from a link: the note arrives already folded, in a bright room */
+function foldInstant(){for(const S of steps(F.W,F.H)){const{P,d}=S,stay=[],moving=[];
+  for(const p of F.pieces){if(S.only&&!S.only(cen(p.pts))){stay.push(p);continue}const k=cut(p.pts,P,d,false),m=cut(p.pts,P,d,true);if(k)stay.push({pts:k,face:p.face});if(m)moving.push({pts:m,face:p.face})}
+  if(!moving.length){F.step++;continue}F.hist.push({before:F.pieces,stay:stay.slice(),moving,S});
+  const flipped=moving.slice().reverse().map(p=>({pts:p.pts.map(q=>refl(q,P,d)),face:p.face==='front'?'back':'front'}));
+  if(S.back){const tail=stay.filter(p=>S.over(cen(p.pts))),rest=stay.filter(p=>!S.over(cen(p.pts)));F.pieces=tail.concat(flipped,rest)}else F.pieces=stay.concat(flipped);F.step++}}
+function receive(text){G.receiver=true;G.letter=text;sizeSheet();tearNow();
+ const W=page.clientWidth,H=page.clientHeight,o=srect($('pageWrap'));NSTEP=steps(W,H).length;
+ F={W,H,step:0,busy:false,ox:o.x,oy:o.y,hist:[],pieces:[{pts:TP.map(p=>[p[0],p[1]]),face:'front'}]};
+ Object.assign(fb.style,{left:o.x+'px',top:o.y+'px',width:W+'px',height:H+'px',margin:'0'});fi.style.transformOrigin='0 0';
+ foldInstant();F.final=F.pieces;F.finalHist=F.hist.slice();
+ $('foldHint').style.opacity=0;dark.style.transition='none';stage.classList.remove('dark');setOn(false);startRead();requestAnimationFrame(()=>requestAnimationFrame(()=>dark.style.transition=''))}
+(function boot(){const m=location.pathname.match(/^\/l\/([A-Za-z0-9_-]{4,40})/),h=location.hash.match(/^#t=([A-Za-z0-9_-]+)/);
+ if(!m&&!h)return;
+ stage.classList.remove('title');mode='loading';$('enterB').classList.add('hidden');$('glowTitle').classList.add('hidden');
+ const go=t=>{if(document.fonts)document.fonts.ready.then(()=>receive(t));else receive(t)},fail=()=>{toast('편지를 찾지 못했어요');setTimeout(()=>location.href=location.origin+'/',1600)};
+ if(h){try{go(b64u.dec(h[1]))}catch(_){fail()}return}
+ fetch('/api/letter?id='+encodeURIComponent(m[1])).then(r=>r.ok?r.json():Promise.reject()).then(j=>typeof j.t==='string'?go(j.t):fail()).catch(fail)})();
 function penSlideIn(cb){setOn(false);const r=srect(fb),T=[r.x+26+34,r.y+24+13],dd=DIST();L.x=T[0]-DIR.x*dd;L.y=T[1]-DIR.y*dd;const tx=L.x,ty=L.y,sx=tx+170,sy=ty+360,t0=performance.now(),D=1250;L.x=sx;L.y=sy;paint();stage.classList.add('penIn');lamp.tabIndex=0;
  const st=now=>{if(mode!=='read')return;const u=Math.min(1,(now-t0)/D),k=1-Math.pow(1-u,3.2);L.x=sx+(tx-sx)*k;L.y=sy+(ty-sy)*k;paint();if(u<1)requestAnimationFrame(st);else cb&&cb()};requestAnimationFrame(st)}
 function opened(){$('readHint').classList.add('hidden');$('glowText').style.visibility='';placeGlow();
  const showUI=()=>setTimeout(()=>{if(mode==='read')$('readUI').classList.remove('hidden')},1800);
  if(stage.classList.contains('penIn')){showUI();return}
  setTimeout(()=>penSlideIn(()=>{if(mode==='read'&&!stage.classList.contains('dark'))stage.classList.add('invite');showUI()}),450)}
-$('meToo').addEventListener('click',e=>{e.stopPropagation();click();dark.style.transition='opacity .8s cubic-bezier(.4,0,.2,1)';stage.classList.remove('reading','penIn','invite');goLight();$('glowText').style.visibility='';
+$('meToo').addEventListener('click',e=>{e.stopPropagation();click();if(G.receiver){setTimeout(()=>location.href=location.origin+'/',180);return}dark.style.transition='opacity .8s cubic-bezier(.4,0,.2,1)';stage.classList.remove('reading','penIn','invite');goLight();$('glowText').style.visibility='';
  F.pieces=F.final;F.hist=F.finalHist.slice();F.step=NSTEP;renderFold();fit(F.pieces,0);setMode('fold');$('foldHint').style.opacity=0;placeRewrite();
  $('sentUI').classList.remove('hidden');$('noteTop').classList.add('show');setTimeout(()=>dark.style.transition='',900)});
 }
