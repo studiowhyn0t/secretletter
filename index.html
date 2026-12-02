@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>비밀편지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 학창 시절 쪽지처럼 몰래, 조용하게
+   IDEA: 불 끄고 비밀펜으로 비춰 읽는 펼친 노트 한 권, 다 쓰면 찢어서 쪽지로 접는다
+   PICTURE: 베이지 책상 위 펼친 노트, 천장 조명 끈, 플랫한 하늘색 비밀펜, 남색 어둠 속 파란 빛무리
+   COLOUR and TYPE: 베이지 #e7e2d8, 크라프트 표지, 결 있는 흰 종이, 하늘색 펜, UV 블루 / Gaegu 700 하나로
+   LAYOUT: 한 화면 무대 — 왼쪽 위 로고와 끈, 오른쪽 페이지가 작성 영역, 보내기는 펜촉 오른쪽 */
+:root{color-scheme:light;--ink:#4e453c;--mute:#8a7f74}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#d8d2c6}
+body{font:700 20px/1.4 "Gaegu",cursive;color:var(--ink);overflow:hidden;-webkit-user-select:none;user-select:none}
+#ta{-webkit-user-select:text;user-select:text}
+.hidden{display:none!important}
+button{font:inherit}
+#stage{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;min-height:640px;margin:0 auto;overflow:hidden;overflow:clip;background:#e7e2d8;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .34 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#stage.title{cursor:pointer}
+.paper{background-color:#f6f2e9;background-image:var(--tex,none);background-size:256px 256px;background-position:0 0}
+.pback{background-color:#faf8f3;background-image:var(--tex,none);background-size:256px 256px}
+.shade{box-shadow:inset -14px -10px 24px -18px rgba(90,70,40,.18)}
+#book{position:absolute;left:0;right:0;top:128px;height:min(420px,calc(100% - 250px));transition:opacity .6s,transform .32s cubic-bezier(.3,.7,.3,1)}
+#book.torn .cover,#book.torn .lpage,#book.torn .under{display:none}
+#book.torn #pageWrap{filter:drop-shadow(0 8px 12px rgba(80,60,40,.16)) drop-shadow(0 1px 1px rgba(80,60,40,.12))}
+.kb #cord,.kb .logo{opacity:0!important;pointer-events:none}
+#book.away{opacity:0;pointer-events:none}
+.cover{position:absolute;left:-60%;right:16px;top:-6px;bottom:-10px;background:#b99670;border-radius:5px;box-shadow:0 16px 30px rgba(80,60,40,.25)}
+.lpage{position:absolute;left:-60%;width:calc(60% + 26px);top:0;bottom:0;box-shadow:inset -40px 0 30px -30px rgba(0,0,0,.18)}
+.under{position:absolute;left:26px;right:22px;top:0;bottom:0;box-shadow:0 2px 0 #e6e1d6,0 4px 0 #d8d2c5}
+.under::before,#page::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.17),rgba(0,0,0,0) 26px);pointer-events:none}
+#pageWrap{position:absolute;left:26px;right:22px;top:0;bottom:0}
+#page{position:absolute;inset:0;transform-origin:0 100%}
+.txt,#ta,#mirror{font:700 20px/27px "Gaegu",cursive;padding:24px 18px 16px 26px;margin:0;width:100%;white-space:pre-wrap;overflow-wrap:break-word;word-break:keep-all}
+#ta{position:absolute;inset:0;height:100%;border:0;outline:0;background:transparent;resize:none;overflow:hidden;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent}
+#ink{position:absolute;inset:0;color:#d4cfc7;pointer-events:none}
+#ink .nw{display:inline-block;white-space:pre}
+.dark #ink{visibility:hidden}
+#ta::placeholder{color:transparent}
+#mirror{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none}
+.ph{position:absolute;left:26px;top:24px;font-size:20px;line-height:27px;color:#a49a8d;pointer-events:none}
+.pen svg{display:block;width:100%;height:100%;overflow:visible}
+#wPen{position:absolute;width:64px;height:330px;transform-origin:50% 100%;pointer-events:none;z-index:4;filter:drop-shadow(9px 11px 7px rgba(70,50,30,.2));transition:left .1s,top .1s,transform .3s,opacity .35s}
+#wPen.arrive{transition:left .5s cubic-bezier(.2,.7,.3,1),top .5s cubic-bezier(.2,.7,.3,1),opacity .4s}
+#wPen.gone{opacity:0}
+#wPen .capped,#wPen .open{position:absolute;inset:0}
+#wPen .open{display:none}
+#wPen .capg{transition:opacity .01s}#wPen.nocap .capg{opacity:0}
+#wPen.writing .capped{display:none}#wPen.writing .open{display:block}
+#sendB{position:absolute;z-index:5;background:none;border:0;padding:6px 4px;min-height:44px;color:var(--ink);font-size:23px;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px;cursor:pointer;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s}
+#sendB.show{opacity:1;pointer-events:auto}
+.logo{position:absolute;left:20px;top:22px;font-size:26px;line-height:26px;color:var(--mute);z-index:9;transition:opacity .5s;background:none;border:0;padding:0;text-align:left;cursor:pointer;pointer-events:none}
+.logo.live{pointer-events:auto}
+.logo span{display:block}.logo span+span{padding-left:14px}
+#cord{position:absolute;right:34px;top:0;width:44px;height:66px;padding:0;border:0;background:none;cursor:pointer;z-index:9;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+#cord::before{content:"";position:absolute;left:21px;top:-60px;width:2px;height:98px;background:#6b5f54;transition:background .4s}
+#cord::after{content:"";position:absolute;left:13px;top:36px;width:18px;height:18px;border-radius:50%;background:#5e5248;transition:background .4s}
+#cord.pull{transform:translateY(18px)}
+#page.tearing::before{opacity:0;transition:opacity 3.5s}
+.dark #cord::before,.dark #cord::after{background:#8f95b8}
+.dark .logo{color:#8f95b8}
+.ulink{background:none;border:0;padding:8px 6px;min-height:44px;color:var(--ink);font-size:23px;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px;cursor:pointer}
+.ulink.mute{color:var(--mute)}
+.ulink:focus-visible,#cord:focus-visible,.sw:focus-visible,#lamp:focus-visible,.linkzone:focus-visible,#sendB:focus-visible,#foldBox:focus-visible{outline:2px solid #6aa3d4;outline-offset:4px}
+/* dark + lamp */
+#dark{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .6s}
+.dark #dark{opacity:1}
+.dark #book,.dark #rPage{pointer-events:none}
+.dark .ph{visibility:hidden}
+#glow{position:absolute;z-index:7;pointer-events:none;color:#d9defc;text-shadow:0 0 2px rgba(205,212,255,.9),0 0 8px rgba(120,135,255,.4);opacity:0;transition:opacity .3s}
+.dark.on #glow{opacity:1}
+#glowTitle{position:absolute;left:0;right:0;top:30%;text-align:center}
+#glowTitle .t1,#glowTitle .t2{display:block;font-size:54px;line-height:56px}
+#glowTitle .t2{padding-left:60px}
+#glowTitle .by{display:block;margin-top:18px;padding-left:40px;font-size:19px;line-height:24px;opacity:.9}
+#beam{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;filter:blur(9px);opacity:0;transition:opacity .2s}
+.dark.on #beam{opacity:1}
+#lamp{position:absolute;left:0;top:0;width:70px;height:364px;z-index:8;transform-origin:52% 0;cursor:grab;touch-action:none;opacity:0;pointer-events:none;transition:opacity .4s}
+.dark #lamp{opacity:1;pointer-events:auto}
+.title #lamp,.title #beam,.entering #lamp,.entering #beam{display:none}
+#lamp.drag{cursor:grabbing}
+#lamp::before{content:"";position:absolute;left:-28px;right:-28px;top:-26px;bottom:0}
+.dark #lamp svg{filter:brightness(.55)}
+.penIn #lamp{opacity:1;pointer-events:auto}
+#lamp svg{filter:drop-shadow(8px 10px 7px rgba(70,50,30,.22))}
+.knob{transition:transform .18s}
+.on .knob{transform:translateY(-12px)}
+.led{position:absolute;z-index:-1;left:52%;top:-2px;width:34px;height:17px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#fff,#cfd6ff 55%,transparent 72%);box-shadow:0 0 18px 8px rgba(110,125,255,.75);opacity:0;transition:opacity .15s;pointer-events:none}
+.dark.on .led{opacity:1}
+.sw{position:absolute;left:20px;top:16px;width:32px;height:44px;padding:0;border:0;background:transparent;cursor:pointer}
+.sw::after{content:"";position:absolute;left:22px;top:28px;width:14px;height:24px;transform:translate(-50%,-50%);border-radius:50%}
+.invite #cord{animation:bob 1.7s ease-in-out infinite}
+#cord .tip{position:absolute;left:50%;top:58px;transform:translateX(-50%);font-size:15px;color:var(--mute);white-space:nowrap;opacity:0;transition:opacity .4s;pointer-events:none}
+.invite #cord .tip{opacity:1}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(9px)}}
+@keyframes hint{0%,100%{box-shadow:0 0 0 1.5px rgba(205,212,255,.35)}50%{box-shadow:0 0 0 2.5px rgba(215,222,255,.95),0 0 9px 2px rgba(160,172,255,.6)}}
+/* fold */
+#foldScene{position:absolute;inset:0;z-index:5;perspective:1300px}
+#foldBox{position:absolute;left:50%;top:42%;padding:0;border:0;background:none;text-align:left;color:inherit;cursor:pointer;transform-origin:0 0;perspective:1400px;transform-style:preserve-3d}
+#foldInner{position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.8,.25,1)}
+.pc,.pcs{position:absolute;pointer-events:none}
+.pcs{background:rgba(90,70,40,.1)}
+.ftx{color:#d4cfc7}
+.pc.mv{z-index:50;will-change:transform;backface-visibility:visible}
+#foldHint{position:absolute;left:0;right:0;text-align:center;color:var(--mute);font-size:21px;transition:opacity .3s}
+#sentUI{position:absolute;left:0;right:0;display:grid;justify-items:center;gap:6px;padding:0 24px;z-index:6}
+.srow{display:flex;gap:26px;justify-content:center}
+#noteTop{position:absolute;z-index:6;transform:translateX(-50%);display:flex;gap:10px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .5s}
+#noteTop.show{opacity:1;pointer-events:auto}
+#noteTop .ulink{font-size:18px;padding:8px 4px;text-underline-offset:5px;text-decoration-thickness:1.5px}
+.dark .ftx,.reading .ftx{visibility:hidden}
+.dark #readHint{color:#9ba0c4}
+#readUI .ulink{color:var(--ink)}.dark #readUI .ulink{color:#9ba0c4}
+/* in the dark the note only exists where the pen shines */
+.dark.reading #foldScene{z-index:7;filter:brightness(.8) sepia(.45) hue-rotate(190deg) saturate(1.7)}
+#readHint{position:absolute;left:0;right:0;text-align:center;z-index:9;color:var(--mute);font-size:21px;pointer-events:none;transition:opacity .4s}
+.small{font-size:16px;color:var(--mute);text-align:center;margin:0;overflow-wrap:anywhere}
+/* read */
+.rpage{position:absolute;left:30px;right:30px;top:118px;bottom:110px;box-shadow:0 14px 26px rgba(80,60,40,.25)}
+#readUI{position:absolute;left:0;right:0;bottom:34px;display:flex;justify-content:center;z-index:9}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);z-index:20;background:#4e453c;color:#fff;border-radius:999px;padding:6px 16px;font-size:19px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}
+</style></head><body>
+<div id="stage" class="dark on title" role="button" aria-label="비밀편지. 누르면 불이 켜지고 쓸 수 있어요" tabindex="0">
+  <button class="logo" id="logo" type="button" aria-label="처음 화면으로"><span>비밀</span><span>편지</span></button>
+  <button id="cord" class="hidden" type="button" aria-label="조명 켜기" aria-pressed="true"><span class="tip">클릭!</span></button>
+
+  <div id="book" class="torn">
+    <div class="cover"></div>
+    <div class="lpage paper"></div>
+    <div class="under paper shade"></div>
+    <div id="pageWrap">
+      <div id="page" class="paper shade">
+        <div class="ph" id="ph">여기에 비밀 편지를 적어요.</div>
+        <div id="ink" class="txt" aria-hidden="true"></div>
+        <textarea id="ta" maxlength="400" aria-label="비밀 편지 쓰기" autocomplete="off" spellcheck="false" placeholder="편지"></textarea>
+        <div id="mirror" aria-hidden="true"></div>
+      </div>
+      <div id="wPen" class="pen gone" aria-hidden="true"></div>
+      <button id="sendB" type="button">보내기</button>
+    </div>
+  </div>
+
+  <div id="foldScene" class="hidden">
+    <button id="foldBox" type="button" aria-label="쪽지 한 번 접기"><div id="foldInner"></div></button>
+    <div id="foldHint">톡 눌러서 한 번씩 접어요</div>
+    <div id="noteTop"><button class="ulink mute" id="rewriteB" type="button">다시 쓰기</button><button class="ulink mute" id="previewB" type="button">미리 보기</button></div>
+    <div id="sentUI" class="hidden">
+      <div class="srow"><button class="ulink" id="copyB" type="button"><span id="copyT">링크 복사하기</span></button></div>
+    </div>
+  </div>
+
+  <div id="rPage" class="rpage paper shade hidden"></div>
+
+  <div class="pback" aria-hidden="true" style="position:absolute;left:0;top:0;width:3px;height:3px;opacity:.02;pointer-events:none"></div>
+  <div id="dark"></div>
+  <svg id="beam" aria-hidden="true"><defs><linearGradient id="bg" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8b98ff" stop-opacity=".55"/><stop offset="1" stop-color="#3946ff" stop-opacity=".05"/></linearGradient></defs><polygon id="beamP" fill="url(#bg)"/></svg>
+  <div id="glow"><div class="txt hidden" id="glowText"></div><div id="glowTitle"><span class="t1">비밀</span><span class="t2">편지</span><span class="by">@studio.whynot 제작</span></div></div>
+  <div id="lamp" class="pen" tabindex="-1" role="slider" aria-label="비밀펜. 잡고 움직여서 비춰요. 방향키로도 움직여요">
+    <div class="led"></div><button class="sw" id="sw" type="button" aria-label="비밀펜 불 켜기" aria-pressed="true"></button>
+  </div>
+  <div id="readHint" class="hidden">톡톡 눌러서 펼쳐요</div>
+  <div id="readUI" class="hidden"><button class="ulink" id="meToo" type="button">미리 보기 끝내기</button></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const stage=$('stage');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CAP='M24 30 L24 13 Q36 1 52 0 Q68 0 76 10 C80 40 82 70 79 100 C76 140 72 175 71 203 Q50 191 30 205 C28 190 26 120 24 30 Z';
+const CLIP='M24 27 C15 28 9 38 9 56 C9 82 11 105 15 130 C18 150 22 168 27 182 Q29 186 31 180 C30 160 27 140 26 115 C25 85 25 60 25 42 Z';
+const BODY='M30 186 L71 186 L72 492 L29 492 Z';
+const END='M32.5 488 L67.5 488 L67.5 512 Q67.5 517 50 517 Q32.5 517 32.5 512 Z';
+const SLOT='M43 30.5 Q43 22 51.5 22 Q60 22 60 30.5 L60 59.5 Q60 68 51.5 68 Q43 68 43 59.5 Z';
+const PEN=`<svg viewBox="0 0 100 520" xmlns="http://www.w3.org/2000/svg"><path d="${END}" fill="#a3d3f2"/><path d="${BODY}" fill="#cfe8f8"/><path d="M41 150 L59 150 L67 176 L33 176 Z" fill="#f4ecd9"/><ellipse cx="50" cy="150" rx="9" ry="6" fill="#efe5cf"/><path d="M34 174 L66 174 L70 192 L30 192 Z" fill="#b4daf4"/><g class="capg"><path d="${CAP}" fill="#8fc8ef"/><path d="${CLIP}" fill="#76b5e5"/><path d="${SLOT}" fill="#6aa3d4"/><ellipse class="knob" cx="51.5" cy="54" rx="6.3" ry="12" fill="#fff"/></g></svg>`;
+const NIB=`<svg viewBox="0 0 100 350" xmlns="http://www.w3.org/2000/svg"><path d="M32.5 30 L32.5 7 Q32.5 1 50 1 Q67.5 1 67.5 7 L67.5 30 Z" fill="#a3d3f2"/><path d="M29 26 L72 26 L71 296 L30 296 Z" fill="#cfe8f8"/><path d="M31 292 L70 292 L67 314 L34 314 Z" fill="#b4daf4"/><path d="M33 312 L67 312 L59 338 L41 338 Z" fill="#f4ecd9"/><ellipse cx="50" cy="340" rx="9" ry="6" fill="#efe5cf"/></svg>`;
+const CAPONLY=`<svg viewBox="0 0 100 212" xmlns="http://www.w3.org/2000/svg"><path d="${CAP}" fill="#8fc8ef"/><path d="${CLIP}" fill="#76b5e5"/><path d="${SLOT}" fill="#6aa3d4"/><ellipse cx="51.5" cy="54" rx="6.3" ry="12" fill="#fff"/></svg>`;
+const POSTED=NIB.replace('viewBox="0 0 100 350"','viewBox="0 -165 100 515"').replace('</svg>',`<g transform="translate(0 -165)"><path d="${CAP}" fill="#8fc8ef"/><path d="${CLIP}" fill="#76b5e5"/><path d="${SLOT}" fill="#6aa3d4"/><ellipse cx="51.5" cy="54" rx="6.3" ry="12" fill="#fff"/></g></svg>`);
+$('wPen').innerHTML=POSTED;$('lamp').insertAdjacentHTML('afterbegin',PEN);
+
+const reduce=false;/* motion is the piece itself: play it the same on every device */
+let mode='title';
+const toastEl=$('toast');let tt;function toast(t){toastEl.textContent=t;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),1800)}
+function srect(el){const s=stage.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-s.left,y:r.top-s.top,w:r.width,h:r.height}}
+function tearPts(W,H){const pts=[[16,0],[W,0],[W,H]];let y=H;const seed=Math.random()*10;
+ while(y>0){let x=6+2.5*Math.sin(y*.07+seed)+1.8*Math.sin(y*.23+seed*2)+Math.random()*2.4;if(Math.random()<.06)x+=3+Math.random()*5;pts.push([+x.toFixed(1),+Math.max(0,y).toFixed(1)]);y-=1+Math.random()*2.2}
+ pts.push([8,0]);return pts}
+function tearClip(){const pts=['16px 0','100% 0','100% 100%'];let y=100;const seed=Math.random()*10;
+ while(y>0){let x=6+2.5*Math.sin(y*.7+seed)+1.8*Math.sin(y*2.3+seed*2)+Math.random()*2.4;if(Math.random()<.06)x+=3+Math.random()*5;pts.push(`${x.toFixed(1)}px ${Math.max(0,y).toFixed(2)}%`);y-=.15+Math.random()*.3}
+ pts.push('8px 0');return`polygon(${pts.join(',')})`}
+
+/* ---------- paper ---------- */
+(function makePaper(){try{const N=512,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),img=x.createImageData(N,N),D=img.data;
+ const grid=c=>{const g=new Float32Array(c*c);for(let i=0;i<g.length;i++)g[i]=Math.random()*2-1;return g};
+ const oct=[[4,.35],[12,.3],[32,.28],[96,.3],[200,.22]].map(([c,a])=>({c,a,g:grid(c)}));
+ const sm=t=>t*t*(3-2*t);
+ for(let yy=0;yy<N;yy++)for(let xx=0;xx<N;xx++){let m=0;for(const o of oct){const fx=xx/N*o.c,fy=yy/N*o.c,ix=Math.floor(fx),iy=Math.floor(fy),tx=sm(fx-ix),ty=sm(fy-iy),c=o.c,
+   a=o.g[(iy%c)*c+ix%c],b=o.g[(iy%c)*c+(ix+1)%c],cc=o.g[((iy+1)%c)*c+ix%c],dd=o.g[((iy+1)%c)*c+(ix+1)%c];m+=o.a*((a*(1-tx)+b*tx)*(1-ty)+(cc*(1-tx)+dd*tx)*ty)}
+  const gr=(Math.random()+Math.random()-1)*3.2,k=(yy*N+xx)*4,l=m*4.5+gr;
+  D[k]=246+l;D[k+1]=242+l*1.02-(m<0?m*-2:0);D[k+2]=233+l*1.1-(m<0?m*-4:0);D[k+3]=255}
+ x.putImageData(img,0,0);
+ const fiber=(dark)=>{const sx=Math.random()*N,sy=Math.random()*N,len=5+Math.random()*(Math.random()<.1?40:16),a=(Math.random()-.5)*1.4+(Math.random()<.5?0:Math.PI),bend=(Math.random()-.5)*.8;
+  x.lineWidth=.4+Math.random()*.8;x.strokeStyle=dark?`rgba(120,98,70,${.02+Math.random()*.045})`:`rgba(255,253,248,${.12+Math.random()*.2})`;
+  for(const ox of[-N,0,N])for(const oy of[-N,0,N]){x.beginPath();x.moveTo(sx+ox,sy+oy);x.quadraticCurveTo(sx+ox+Math.cos(a+bend)*len*.5,sy+oy+Math.sin(a+bend)*len*.5,sx+ox+Math.cos(a)*len,sy+oy+Math.sin(a)*len);x.stroke()}};
+ for(let i=0;i<380;i++)fiber(false);for(let i=0;i<120;i++)fiber(true);
+ for(let i=0;i<22;i++){const px=Math.random()*N,py=Math.random()*N,r=.4+Math.random()*.9;x.fillStyle=`rgba(110,90,60,${.08+Math.random()*.16})`;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
+ stage.style.setProperty('--tex',`url(${cv.toDataURL('image/jpeg',.9)})`);
+ /* same sheet with the ruled lines drawn in: a line at y = 27 + 32k css px (tile is 2x) */
+ stage.style.setProperty('--texL',`url(${cv.toDataURL('image/jpeg',.9)})`)}catch(_){}})();
+
+/* ---------- light ---------- */
+const lamp=$('lamp'),dark=$('dark'),glow=$('glow'),beamP=$('beamP');
+const L={x:0,y:0,on:true,drag:null,target:null};const ANG=-30*Math.PI/180,DIR={x:Math.sin(ANG),y:-Math.cos(ANG)};
+const RX=()=>mode==='title'?Math.min(96,stage.clientWidth*.25):Math.min(112,stage.clientWidth*.29),RY=()=>RX()*.86,DIST=()=>RX()*1.5;
+function grad(x,y){const rx=RX(),ry=RY();return L.on?`radial-gradient(ellipse ${rx}px ${ry}px at ${x}px ${y}px,rgba(125,138,255,.32) 0%,rgba(70,85,255,.58) 38%,rgba(30,40,220,.8) 70%,rgba(8,12,70,.82) 88%,rgba(6,10,40,.84) 100%)`:'rgba(6,10,40,.84)'}
+function placeGlow(){const t=L.target;if(!t)return;const r=srect(t);Object.assign(glow.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'})}
+function paintSpot(sx,sy){dark.style.background=grad(sx,sy);const gx=sx-(parseFloat(glow.style.left)||0),gy=sy-(parseFloat(glow.style.top)||0),m=`radial-gradient(ellipse ${RX()}px ${RY()}px at ${gx}px ${gy}px,#000 40%,rgba(0,0,0,.45) 75%,transparent 100%)`;glow.style.webkitMaskImage=m;glow.style.maskImage=m;
+ if(stage.classList.contains('reading')&&stage.classList.contains('dark')){const fs=$('foldScene'),k=L.on?`radial-gradient(ellipse ${RX()}px ${RY()}px at ${sx}px ${sy}px,#000 30%,rgba(0,0,0,.55) 66%,rgba(0,0,0,.1) 100%),linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.1))`:'linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.1))';fs.style.webkitMaskImage=k;fs.style.maskImage=k}}
+function paint(){lamp.style.left=(L.x-lamp.offsetWidth*.52)+'px';lamp.style.top=L.y+'px';lamp.style.transform=`rotate(${ANG*180/Math.PI}deg)`;
+ const d=DIST(),sx=L.x+DIR.x*d,sy=L.y+DIR.y*d;paintSpot(sx,sy);
+ if(L.on){const px=-DIR.y,py=DIR.x,rx=RX()*.85;beamP.setAttribute('points',[[L.x-px*6,L.y-py*6],[L.x+px*6,L.y+py*6],[sx+px*rx,sy+py*rx],[sx-px*rx,sy-py*rx]].map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '));const g=$('bg');g.setAttribute('x1',L.x);g.setAttribute('y1',L.y);g.setAttribute('x2',sx);g.setAttribute('y2',sy)}}
+let hinted=false;try{hinted=localStorage.getItem('sp_sw')==='1'}catch(_){}if(hinted)stage.classList.add('hinted');
+function swUsed(){if(hinted)return;hinted=true;stage.classList.add('hinted');try{localStorage.setItem('sp_sw','1')}catch(_){}}
+function setOn(v){L.on=v;stage.classList.toggle('on',v);$('sw').setAttribute('aria-pressed',v);$('sw').setAttribute('aria-label',v?'비밀펜 불 끄기':'비밀펜 불 켜기');paint()}
+function clampL(){const W=stage.clientWidth,H=stage.clientHeight;L.x=Math.max(10,Math.min(W-10,L.x));L.y=Math.max(60,Math.min(H-40,L.y))}
+function lampHome(){const W=stage.clientWidth,H=stage.clientHeight;L.x=W*.66;L.y=H-280;clampL()}
+$('sw').addEventListener('click',e=>{e.stopPropagation();if(e.detail===0){setOn(!L.on);swUsed()}});
+lamp.addEventListener('pointerdown',e=>{e.preventDefault();lamp.setPointerCapture(e.pointerId);L.drag={ox:e.clientX-L.x,oy:e.clientY-L.y,sx:e.clientX,sy:e.clientY,sw:e.target.id==='sw',moved:false};lamp.classList.add('drag')});
+lamp.addEventListener('pointermove',e=>{if(!L.drag)return;if(Math.hypot(e.clientX-L.drag.sx,e.clientY-L.drag.sy)>7)L.drag.moved=true;if(!L.drag.moved)return;L.x=e.clientX-L.drag.ox;L.y=e.clientY-L.drag.oy;clampL();requestAnimationFrame(paint)});
+lamp.addEventListener('pointerup',e=>{const d=L.drag;L.drag=null;lamp.classList.remove('drag');if(d&&d.sw&&!d.moved){setOn(!L.on);swUsed()}});
+lamp.addEventListener('pointercancel',()=>{L.drag=null;lamp.classList.remove('drag')});
+lamp.addEventListener('keydown',e=>{const k={ArrowLeft:[-18,0],ArrowRight:[18,0],ArrowUp:[0,-18],ArrowDown:[0,18]}[e.key];if(k){e.preventDefault();L.x+=k[0];L.y+=k[1];clampL();paint()}else if(e.key===' '){e.preventDefault();setOn(!L.on)}});
+function sizeSheet(){const bk=$('book'),pw=$('pageWrap'),H=bk.clientHeight,W=Math.round(Math.min(stage.clientWidth-48,H*.6));Object.assign(pw.style,{left:Math.round((stage.clientWidth-W)/2)+'px',right:'auto',width:W+'px'})}
+function tearNow(){sizeSheet();TP=tearPts(page.clientWidth,page.clientHeight);page.style.clipPath=`polygon(${TP.map(p=>p[0]+'px '+p[1]+'px').join(',')})`;page.classList.add('tearing');page.dataset.sz=page.clientWidth+'x'+page.clientHeight}
+requestAnimationFrame(tearNow);
+addEventListener('resize',()=>{if(mode!=='fold'&&mode!=='read'){sizeSheet();if(page.dataset.sz!==page.clientWidth+'x'+page.clientHeight)tearNow()}clampL();placeGlow();if(mode!=='title')paint();if(mode==='write')penState()});
+function goDark(target,text){L.target=target;$('glowText').textContent=text;placeGlow();stage.classList.add('dark');lamp.tabIndex=0;lampHome();setOn(false)}
+function goLight(){stage.classList.remove('dark');lamp.tabIndex=stage.classList.contains('penIn')?0:-1;clearReadMask();cordAria()}
+function clearReadMask(){const fs=$('foldScene');fs.style.maskImage=fs.style.webkitMaskImage=''}
+function cordAria(){const dk=stage.classList.contains('dark'),c=$('cord');c.setAttribute('aria-label',dk?'조명 켜기':'조명 끄기');c.setAttribute('aria-pressed',String(dk))}
+
+/* ---------- 1. landing: a soft halo drifts over the page, never spilling sideways ---------- */
+const page=$('page');const t0=performance.now();L.target=page;
+function wp(){const u=[...document.querySelectorAll('#glowTitle .t1,#glowTitle .t2,#glowTitle .by')].map(srect),x0=Math.min(...u.map(q=>q.x)),x1=Math.max(...u.map(q=>q.x+q.w)),y0=Math.min(...u.map(q=>q.y)),y1=Math.max(...u.map(q=>q.y+q.h)),C=[(x0+x1)/2,(y0+y1)/2],w=RX()*.36,h=RY()*.3;
+ return[{p:C,hold:1.10},{p:[C[0]-w,C[1]-h],hold:0.59},{p:C,hold:0.91},{p:[C[0]+w,C[1]+h*.9],hold:0.59},{p:C,hold:0.91},{p:[C[0]+w*.8,C[1]-h],hold:0.59},{p:C,hold:0.91},{p:[C[0]-w*.85,C[1]+h],hold:0.59}]}
+const MOVE=1.15,ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+function titleLoop(now){if(mode!=='title')return;const W=wp(),t=(now-t0)/1000;let total=0;for(const w of W)total+=w.hold+MOVE;let tt=t%total,i=0;
+ while(tt>W[i].hold+MOVE){tt-=W[i].hold+MOVE;i++}
+ const A=W[i].p,B=W[(i+1)%W.length].p;let x,y;if(tt<W[i].hold){x=A[0];y=A[1]}else{const u=ease((tt-W[i].hold)/MOVE);x=A[0]+(B[0]-A[0])*u;y=A[1]+(B[1]-A[1])*u}
+ x+=Math.sin(t*1.3)*3;y+=Math.cos(t*1.1)*2;paintSpot(x,y);requestAnimationFrame(titleLoop)}
+function setMode(m){mode=m;stage.classList.toggle('title',m==='title');
+ if(m==='title'){stage.setAttribute('role','button');stage.tabIndex=0}else{stage.removeAttribute('role');stage.removeAttribute('aria-label');stage.tabIndex=-1}
+ $('glowTitle').classList.toggle('hidden',m!=='title');$('glowText').classList.toggle('hidden',m==='title');$('ph').classList.toggle('hidden',m==='title');
+ $('book').classList.toggle('hidden',m==='read');$('foldScene').classList.toggle('hidden',m!=='fold'&&m!=='read');
+ $('rPage').classList.add('hidden');$('readUI').classList.add('hidden');$('readHint').classList.add('hidden');
+ $('cord').classList.toggle('hidden',!(m==='write'||m==='read'||m==='title'));$('logo').style.opacity=(m==='write'||m==='fold'||m==='read')?1:0;$('logo').classList.toggle('live',m==='write'||m==='read');cordAria();if(m!=='write')kbFit()}
+setMode('title');requestAnimationFrame(()=>{placeGlow();requestAnimationFrame(titleLoop)});
+const _sm=setMode;
+let AC;function click(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t=AC.currentTime+.01,sr=AC.sampleRate;
+ const burst=(at,freq,q,gain,len)=>{const n=Math.floor(sr*len),buf=AC.createBuffer(1,n,sr),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,5);
+  const src=AC.createBufferSource();src.buffer=buf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;const g=AC.createGain();g.gain.value=gain;src.connect(f).connect(g).connect(AC.destination);src.start(at)};
+ burst(t,2600,1.4,1.1,.025);burst(t+.05,1700,2.2,.7,.03);
+ const o=AC.createOscillator(),og=AC.createGain();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(55,t+.07);og.gain.setValueAtTime(.22,t);og.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(og).connect(AC.destination);o.start(t);o.stop(t+.1)}catch(_){}}
+function tearSound(dur){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+ const sr=AC.sampleRate,n=Math.floor(sr*dur),buf=AC.createBuffer(1,n,sr),d=buf.getChannelData(0);
+ /* follows the tear's pace: slow start, quickest a little past the middle, easing out */
+ const v=u=>u<=0||u>=1?0:Math.pow(Math.sin(Math.PI*Math.pow(u,.85)),1.6);
+ /* a soft brownish rustle underneath */
+ let br=0;for(let k=0;k<n;k++){br=br*.985+(Math.random()*2-1)*.015;d[k]=br*.9*v(k/n)}
+ /* many tiny fibre snaps: mostly small, a few bigger, dull rather than hissy */
+ let t=.08;while(t<dur){const u=t/dur,w=v(u),r=Math.random(),amp=(r<.9?.04+Math.random()*.1:.16+Math.random()*.2)*(.25+.75*w),len=.0008+Math.random()*.0028,s0=Math.floor(t*sr),L=Math.max(8,Math.floor(len*sr));
+  let lp=0;for(let j=0;j<L&&s0+j<n;j++){lp=lp*.55+(Math.random()*2-1)*.45;d[s0+j]+=lp*amp*Math.exp(-5*j/L)}
+  t+=-Math.log(1-Math.random())/(60+700*w)}
+ const src=AC.createBufferSource();src.buffer=buf;
+ const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=180;
+ const bp=AC.createBiquadFilter();bp.type='peaking';bp.frequency.value=1300;bp.Q.value=.7;bp.gain.value=3;
+ const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;lp.Q.value=.5;
+ const g=AC.createGain();g.gain.value=.32;src.connect(hp).connect(bp).connect(lp).connect(g).connect(AC.destination);src.start(AC.currentTime+.02)}catch(_){}}
+/* soft pencil scratch on each letter, soft paper rustle on each crease */
+function noiseHit(o){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const sr=AC.sampleRate,n=Math.floor(sr*o.len),buf=AC.createBuffer(1,n,sr),d=buf.getChannelData(0);
+ let lp=0;for(let i=0;i<n;i++){const u=i/n,env=o.env(u);lp=lp*o.smooth+(Math.random()*2-1)*(1-o.smooth);d[i]=lp*env*(1+(Math.random()<o.crackle?Math.random()*2.5:0))}
+ const src=AC.createBufferSource();src.buffer=buf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=o.f;f.Q.value=o.q;const g=AC.createGain();g.gain.value=o.gain;src.connect(f).connect(g).connect(AC.destination);src.start(AC.currentTime+(o.at||0))}catch(_){}}
+function pencil(){const len=.05+Math.random()*.05;noiseHit({len,f:2600+Math.random()*1400,q:.9,gain:.05,smooth:.2,crackle:.03,env:u=>Math.sin(Math.PI*u)*(1-u*.4)})}
+function rustle(D){noiseHit({len:D/1000*.85,f:1500,q:.6,gain:.06,smooth:.55,crackle:.02,env:u=>Math.pow(Math.sin(Math.PI*u),1.5)});noiseHit({len:.06,f:900,q:1.2,gain:.08,smooth:.7,crackle:0,at:D/1000*.86,env:u=>Math.pow(1-u,3)})}
+
+/* background: a quiet piano under the stars, endless and gentle */
+const Music={on:false,start(){if(this.on)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(_){return}this.on=true;
+ const out=AC.createGain();out.gain.setValueAtTime(0,AC.currentTime);out.gain.linearRampToValueAtTime(.16,AC.currentTime+4);
+ const conv=AC.createConvolver(),len=AC.sampleRate*3.2,ir=AC.createBuffer(2,len,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}conv.buffer=ir;
+ const wet=AC.createGain();wet.gain.value=.55;const dry=AC.createGain();dry.gain.value=.6;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3800;
+ lp.connect(dry).connect(out);lp.connect(conv).connect(wet).connect(out);out.connect(AC.destination);this.bus=lp;
+ const mf=m=>440*Math.pow(2,(m-69)/12);
+ const note=(m,t,v,dur)=>{const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(v*.35,t+.35);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(this.bus);
+  [[1,1],[2,.42],[3,.16],[4,.07],[5.02,.03]].forEach(([h,a])=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=mf(m)*h*(1+(h>1?.0006*h:0));const og=AC.createGain();og.gain.value=a;o.connect(og).connect(g);o.start(t);o.stop(t+dur+.05)})};
+ /* Fmaj9 - Am7 - Dm9 - Bbmaj7(#11) - Fmaj9 - C/E - Dm9 - Bbmaj7 : 2 bars each, 64 bpm, eighth-note arpeggios */
+ const prog=[[41,[60,64,67,69,72]],[45,[60,64,67,71,72]],[38,[60,64,65,69,72]],[46,[62,65,69,71,74]],[41,[60,64,67,69,76]],[40,[60,64,67,72,74]],[38,[62,65,69,72,76]],[46,[62,65,69,74,77]]];
+ const E=60/64/2;let t0=AC.currentTime+.3,k=0;
+ const tick=()=>{if(!this.on)return;while(t0<AC.currentTime+1.2){const ch=prog[Math.floor(k/16)%prog.length],pos=k%16;
+   if(pos===0){note(ch[0],t0,.22,4.5);note(ch[0]+12,t0+.02,.1,4)}
+   const pat=[0,2,4,3,1,3,2,4];const nt=ch[1][pat[pos%8]]+(pos>=8&&Math.random()<.3?12:0);
+   if(Math.random()>.16)note(nt+12,t0+Math.random()*.015,.045+Math.random()*.03,2.6);
+   if(Math.random()<.07)note(ch[1][Math.floor(Math.random()*5)]+24,t0+E*.5,.025,3.2);
+   t0+=E;k++}};
+ tick();this.iv=setInterval(tick,250)}};
+addEventListener('pointerdown',()=>Music.start(),{once:true});addEventListener('keydown',()=>Music.start(),{once:true});
+let fadingIn=false;
+function enter(){if(mode!=='title')return;click();const c=$('cord');c.classList.add('pull');setTimeout(()=>c.classList.remove('pull'),230);fadingIn=true;stage.classList.add('entering');dark.style.transition=glow.style.transition='opacity 1.8s cubic-bezier(.4,0,.2,1)';
+ setMode('write');$('glowTitle').classList.remove('hidden');$('glowText').classList.add('hidden');goLight();penState();
+ setTimeout(()=>{fadingIn=false;dark.style.transition=glow.style.transition='';stage.classList.remove('entering');if(mode!=='title'){$('glowTitle').classList.add('hidden');$('glowText').classList.remove('hidden')}},1900);setTimeout(()=>ta.focus({preventScroll:true}),1300)}
+stage.addEventListener('click',enter);
+stage.addEventListener('keydown',e=>{if(mode==='title'&&(e.key==='Enter'||e.key===' ')){e.preventDefault();enter()}});
+
+/* ---------- 2. write: ink appears stroke by stroke under the nib ---------- */
+const ta=$('ta'),mir=$('mirror'),wPen=$('wPen'),sendB=$('sendB'),ink=$('ink');
+let lastVal='',penAnim=null;
+function caretAt(pos){mir.textContent=ta.value.slice(0,pos);const sp=document.createElement('span');sp.textContent='​';mir.appendChild(sp);return{x:sp.offsetLeft,y:sp.offsetTop+12}}
+function penAt(x,y,rot,h){wPen.style.height=h+'px';wPen.style.left=(x-32)+'px';wPen.style.top=(y-h)+'px';wPen.style.transform=`rotate(${rot}deg)`}
+function renderInk(animLast){const v=ta.value;if(!animLast||!v.length){ink.innerHTML=esc(v);return}
+ const last=v.slice(-1);if(/\s/.test(last)){ink.innerHTML=esc(v);return}
+ ink.innerHTML=esc(v.slice(0,-1))+'<span class="nw">'+esc(last)+'</span>';
+ const sp=ink.querySelector('.nw');if(!reduce)sp.animate([{clipPath:'inset(-20% 100% -20% 0)'},{clipPath:'inset(-20% 0 -20% 0)'}],{duration:300,easing:'linear'});
+ strokePen(v.length)}
+function strokePen(len){if(reduce)return;const a=caretAt(len-1),b=caretAt(len);if(Math.abs(b.y-a.y)>4){a.x=b.x-24;a.y=b.y}
+ cancelAnimationFrame(penAnim);wPen.style.transition='opacity .3s';const t0=performance.now(),D=300;
+ const step=now=>{const t=Math.min(1,(now-t0)/D),x=a.x+(b.x-a.x)*t,y=b.y-6+Math.sin(t*Math.PI*4)*6-Math.sin(t*Math.PI)*4;penAt(x,y+4,32,224);
+  if(t<1)penAnim=requestAnimationFrame(step);else{wPen.style.transition='';penAnim=null}};penAnim=requestAnimationFrame(step)}
+/* the pen only shows up once there is writing, cap already posted on its back end */
+let penShown=false;
+function penState(){if(mode!=='write')return;const focused=document.activeElement===ta,has=ta.value.trim().length>0,dk=stage.classList.contains('dark');
+ $('ph').style.display=ta.value?'none':'block';
+ const show=!dk&&has,c=focused?caretAt(ta.selectionEnd??ta.value.length):caretAt(ta.value.replace(/\s+$/,'').length);
+ if(show&&!penShown){penShown=true;wPen.style.transition='none';penAt(c.x,c.y+4,32,330);wPen.getBoundingClientRect();wPen.style.transition=''}
+ if(!show)penShown=false;
+ wPen.classList.toggle('gone',!show);
+ sendB.classList.toggle('show',!dk&&!focused&&has);
+ if(show)penAt(c.x,c.y+4,32,330);
+ if(has){const pw=page.clientWidth,ph=page.clientHeight;let bx=c.x+46,by=c.y-24;if(bx>pw-84){bx=c.x-96;by=c.y+16}
+  bx=Math.max(10,Math.min(pw-84,bx));by=Math.max(4,Math.min(ph-50,by));sendB.style.left=bx+'px';sendB.style.top=by+'px'}
+ kbFit()}
+/* keyboard: keep the line being written above the keyboard by sliding the notebook up */
+function kbFit(){const book=$('book'),vv=window.visualViewport;
+ if(mode!=='write'||document.activeElement!==ta||!vv){if(window.scrollY||window.scrollX)scrollTo(0,0);if(book.dataset.shift){book.dataset.shift='';book.style.transform='';stage.classList.remove('kb')}return}
+ const cur=+book.dataset.shift||0,pr=page.getBoundingClientRect(),top=pr.top+cur,bot=top+page.clientHeight,c=caretAt(ta.selectionEnd??ta.value.length),visTop=vv.offsetTop+10,visBot=vv.offsetTop+vv.height-12,LH=27;
+ let shift;
+ if(bot-top<=visBot-visTop)shift=Math.min(Math.max(0,bot-visBot),Math.max(0,top-visTop));
+ else{const cy=top+c.y;shift=Math.max(0,cy+LH*1.5-visBot);shift=Math.min(shift,Math.max(0,cy-LH*1.5-visTop))}
+ shift=Math.round(shift);if(shift===cur)return;book.dataset.shift=shift||'';book.style.transform=shift?`translateY(${-shift}px)`:'';stage.classList.toggle('kb',shift>0)}
+if(window.visualViewport)for(const ev of['resize','scroll'])visualViewport.addEventListener(ev,()=>requestAnimationFrame(kbFit));
+ta.addEventListener('input',()=>{if(ta.scrollHeight>ta.clientHeight+2){ta.value=lastVal;toast('종이가 다 찼어요');renderInk(false);return}
+ if(ta.value!==lastVal)pencil();lastVal=ta.value;renderInk(false);penState()});
+for(const ev of['focus','blur','keyup','click','compositionend'])ta.addEventListener(ev,()=>requestAnimationFrame(penState));
+document.addEventListener('selectionchange',()=>{if(document.activeElement===ta&&!penAnim)penState()});
+if(document.fonts)document.fonts.ready.then(()=>penState());
+$('cord').addEventListener('click',e=>{e.stopPropagation();const c=$('cord');stage.classList.remove('invite');
+ if(mode==='title'){enter();return}
+ c.classList.add('pull');setTimeout(()=>c.classList.remove('pull'),230);
+ click();
+ if(stage.classList.contains('dark'))goLight();
+ else if(mode==='write'){ta.blur();goDark(page,ta.value)}
+ else{stage.classList.add('dark');lamp.tabIndex=0;placeGlow();paint()}
+ cordAria();penState()});
+function untear(){page.getAnimations().forEach(a=>a.cancel());$('book').getAnimations().forEach(a=>a.cancel());page.style.opacity='';page.style.transform='';$('book').style.opacity=''}
+$('logo').addEventListener('click',e=>{e.stopPropagation();if(mode!=='write'&&mode!=='read')return;click();ta.blur();untear();wPen.classList.add('gone');penShown=false;sendB.classList.remove('show');
+ stage.classList.remove('reading','penIn','invite');clearReadMask();$('glowText').style.visibility='';if(F)F.busy=false;
+ L.target=page;dark.style.transition='opacity 1.4s cubic-bezier(.4,0,.2,1)';setMode('title');stage.classList.add('dark');setOn(true);placeGlow();requestAnimationFrame(titleLoop);cordAria();
+ setTimeout(()=>{dark.style.transition=''},1500)});
+function resetPage(){page.getAnimations().forEach(a=>a.cancel());ink.getAnimations().forEach(a=>a.cancel());page.classList.remove('tearing');$('book').getAnimations().forEach(a=>a.cancel());page.style.clipPath='';page.style.opacity='';page.style.transform='';$('book').style.opacity='';ta.value='';lastVal='';renderInk(false);penState()}
+const G={link:'',letter:''};let TP=null;
+
+/* slow tear: one continuous peel from the gutter, then the sheet glides into the folding spot */
+sendB.addEventListener('click',e=>{e.stopPropagation();if(!ta.value.trim())return;G.letter=ta.value;sendB.classList.remove('show');wPen.classList.add('gone');penShown=false;
+ startFold(false);return;
+ tearSound(reduce?.3:4.05);
+ const PW=page.clientWidth,PH=page.clientHeight;TP=tearPts(PW,PH);page.style.clipPath=`polygon(${TP.map(p=>p[0]+'px '+p[1]+'px').join(',')})`;page.classList.add('tearing');
+ const a=page.animate([{transform:'translate(0,0) rotate(0deg)'},{transform:'translate(3px,-2px) rotate(2.2deg)',offset:.7},{transform:'translate(16px,-18px) rotate(4.5deg)'}],
+  {duration:reduce?200:4200,easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'});
+ a.onfinish=()=>startFold(true)});
+
+/* ---------- 3. fold: a real paper-fold, one tap = one crease ---------- */
+const fb=$('foldBox'),fi=$('foldInner');let F=null;
+const sideOf=(p,P,d)=>d[0]*(p[1]-P[1])-d[1]*(p[0]-P[0]);
+function cut(pts,P,d,pos){const out=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],sa=sideOf(a,P,d),sb=sideOf(b,P,d),ia=pos?sa>1e-6:sa<=1e-6,ib=pos?sb>1e-6:sb<=1e-6;
+ if(ia)out.push(a);if(ia!==ib){const t=sa/(sa-sb);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return out.length>=3?out:null}
+function refl(p,P,d){const n=Math.hypot(d[0],d[1]),u=[d[0]/n,d[1]/n],r=[p[0]-P[0],p[1]-P[1]],k=r[0]*u[0]+r[1]*u[1];return[P[0]+2*k*u[0]-r[0],P[1]+2*k*u[1]-r[1]]}
+const cen=pts=>pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length],[0,0]);
+function steps(W,H){const s=W/4,a=W-s,b=W,yA=(H-s)*.52,yC=yA-s*.15;return[
+ {t:'fold',P:[W/2,0],d:[0,1]},
+ {t:'fold',P:[a,0],d:[0,1]},
+ {t:'fold',P:[a,yA],d:[1,1]},
+ {t:'fold',P:[b+s*.12,yA+s],d:[1,-1],only:q=>q[0]>b+1},
+ {t:'fold',P:[a,yC],d:[-1,1],only:q=>q[0]<b+s*.05&&q[1]<yA,back:true,over:q=>q[0]>b+1}]}
+function bbox(ps=F.pieces){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of ps)for(const q of p.pts){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}return{x0,y0,x1,y1}}
+function pbox(p){const b=bbox([p]);return{x0:Math.floor(b.x0)-1,y0:Math.floor(b.y0)-1,w:Math.ceil(b.x1-b.x0)+3,h:Math.ceil(b.y1-b.y0)+3}}
+const bgFor=(face,x0,y0)=>`${-x0}px ${-y0}px`;
+function setPiece(sh,el,p,i){const B=pbox(p),box=`left:${B.x0}px;top:${B.y0}px;width:${B.w}px;height:${B.h}px;`,cp=`polygon(${p.pts.map(q=>`${(q[0]-B.x0).toFixed(2)}px ${(q[1]-B.y0).toFixed(2)}px`).join(',')})`,front=p.face==='front';
+ el.getAnimations().forEach(a=>a.cancel());
+ sh.className='pcs';sh.style.cssText=`${box}clip-path:${cp};-webkit-clip-path:${cp};transform:translate(.4px,1px);z-index:${i*2}`;
+ el.className='pc '+(front?'paper':'pback');el.dataset.x0=B.x0;el.dataset.y0=B.y0;
+ el.style.cssText=`${box}background-position:${bgFor(p.face,B.x0,B.y0)};clip-path:${cp};-webkit-clip-path:${cp};z-index:${i*2+1}`;
+ let t=el.firstChild;if(front){if(!t){t=document.createElement('div');t.className='txt ftx';el.appendChild(t)}t.style.cssText=`position:absolute;left:${-B.x0}px;top:${-B.y0}px;width:${F.W}px`;if(t.textContent!==G.letter)t.textContent=G.letter}else if(t)t.remove()}
+function syncPieces(items){const need=items.length*2;while(fi.children.length<need)fi.append(document.createElement('div'),document.createElement('div'));while(fi.children.length>need)fi.lastChild.remove();
+ return items.map((it,i)=>{const sh=fi.children[2*i],el=fi.children[2*i+1];setPiece(sh,el,it.p,i);
+  if(it.S){el.classList.add('mv');el.style.zIndex=it.S.back?it.n:900+it.n;el.style.transformOrigin=`${it.S.P[0]-el.dataset.x0}px ${it.S.P[1]-el.dataset.y0}px`;sh.style.display='none'}return el})}
+function setFace(el,face){const x0=+el.dataset.x0,y0=+el.dataset.y0;el.classList.toggle('paper',face==='front');el.classList.toggle('pback',face!=='front');el.style.backgroundPosition=bgFor(face,x0,y0);const t=el.querySelector('.ftx');if(t)t.style.visibility=face==='front'?'':'hidden'}
+function renderFold(){syncPieces(F.pieces.map(p=>({p})))}
+/* the open sheet stays where it was torn; once it is folded smaller it settles to the middle of the screen */
+function fit(ps,dur){const b=bbox(ps),SW=stage.clientWidth,SH=stage.clientHeight;let dx=0,dy=0;
+ if(!((b.x1-b.x0)>F.W*.9&&(b.y1-b.y0)>F.H*.9)){dx=SW/2-(F.ox+(b.x0+b.x1)/2);dy=SH*.42-(F.oy+(b.y0+b.y1)/2)}F.dx=dx;F.dy=dy;
+ if(dur!==undefined)fi.style.transition=`transform ${dur}ms cubic-bezier(.4,0,.2,1)`;fi.style.transform=`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(0deg)`}
+function startFold(tilted){const W=page.clientWidth,H=page.clientHeight,o=srect($('pageWrap'));
+ F={W,H,step:0,busy:false,ox:o.x,oy:o.y,first:true,hist:[],pieces:[{pts:TP.map(p=>[p[0],p[1]]),face:'front'}]};NSTEP=steps(W,H).length;$('noteTop').classList.remove('show');
+ Object.assign(fb.style,{left:o.x+'px',top:o.y+'px',width:W+'px',height:H+'px',margin:'0'});$('foldHint').style.top=(o.y-40)+'px';
+ fi.style.transition='none';fi.style.transformOrigin='0 0';F.dx=0;F.dy=0;fi.style.transform=tilted?`translate(16px,-18px) translate(0px,${H}px) rotate(4.5deg) translate(0px,${-H}px)`:'translate(0px,0px) rotate(0deg)';
+ setMode('fold');renderFold();fi.getBoundingClientRect();page.style.opacity='0';
+ $('foldHint').style.opacity=0;$('sentUI').classList.add('hidden');
+ requestAnimationFrame(()=>{fi.style.transition='transform 1.6s cubic-bezier(.35,.1,.2,1)';fit();
+  if(tilted)$('book').animate([{opacity:1},{opacity:0}],{duration:1400,easing:'ease-in-out',fill:'forwards'});
+  setTimeout(()=>{fi.style.transition='';if(!F.touched)$('foldHint').style.opacity=1},tilted?1500:300)})}
+let NSTEP=6;
+function doFold(){const S=steps(F.W,F.H)[F.step];const D=F.q>0?520:1150;if(F.q>0)F.q--;rustle(D);
+ if(S.t==='flip'){const gx=stage.clientWidth/2-F.ox,gy=stage.clientHeight*.42-F.oy;fb.style.transformOrigin=`${gx}px ${gy}px`;
+  const an=fb.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(90deg)',offset:.5},{transform:'rotateY(180deg)'}],{duration:D+150,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'});
+  an.onfinish=()=>{F.pieces=F.pieces.slice().reverse().map(p=>({pts:p.pts.map(q=>[2*S.cx-q[0],q[1]]).reverse(),face:p.face==='front'?'back':'front'}));fi.style.transition='none';renderFold();fi.getBoundingClientRect();fi.style.transition='';an.cancel();F.step++;F.busy=false};return}
+ const {P,d}=S;const stay=[],moving=[];
+ for(const p of F.pieces){if(S.only&&!S.only(cen(p.pts))){stay.push(p);continue}
+  const k=cut(p.pts,P,d,false),m=cut(p.pts,P,d,true);if(k)stay.push({pts:k,face:p.face});if(m)moving.push({pts:m,face:p.face})}
+ if(!moving.length){F.step++;F.busy=false;return}
+ F.hist.push({before:F.pieces,stay:stay.slice(),moving,S});
+ fit(stay.concat(moving.map(p=>({pts:p.pts.map(q=>refl(q,P,d))}))),D);
+ F.pieces=stay;const els=syncPieces(stay.map(p=>({p})).concat(moving.map((p,i)=>({p,S,n:i}))));
+ const n=Math.hypot(d[0],d[1]),sg=S.back?-1:1,ax=d[0]/n*sg,ay=d[1]/n*sg;
+ moving.forEach((p,i)=>{const el=els[stay.length+i];
+  el.animate([{transform:'rotate3d(0,0,1,0deg)'},{transform:`rotate3d(${ax},${ay},0,90deg)`,offset:.5},{transform:`rotate3d(${ax},${ay},0,180deg)`}],{duration:D,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  setTimeout(()=>setFace(el,p.face==='front'?'back':'front'),D/2)});
+ setTimeout(()=>{const flipped=moving.slice().reverse().map(p=>({pts:p.pts.map(q=>refl(q,P,d)),face:p.face==='front'?'back':'front'}));
+  if(S.back){const tail=stay.filter(p=>S.over(cen(p.pts))),rest=stay.filter(p=>!S.over(cen(p.pts)));F.pieces=tail.concat(flipped,rest)}else F.pieces=stay.concat(flipped);F.step++;
+  const last=F.step>=NSTEP;renderFold();if(last){F.q=0;finishFold()}F.busy=false;if(F.q>0&&!last){F.busy=true;doFold()}},D+20)}
+fb.addEventListener('click',e=>{e.stopPropagation();if(!F)return;if(F.busy){F.q=Math.min(5,(F.q||0)+1);return}$('foldHint').style.opacity=0;$('readHint').classList.add('hidden');F.touched=true;
+ if(mode==='read'){if(!F.hist.length)return;F.busy=true;const go=()=>{const D=F.q>0?520:1150;if(F.q>0)F.q--;unfoldStep(D,()=>{F.busy=false;if(!F.hist.length){F.q=0;opened()}else if(F.q>0){F.busy=true;go()}})};go();return}
+ if(F.step>=NSTEP)return;F.busy=true;doFold()});
+function placeRewrite(){const b=bbox(),r=$('noteTop');r.style.left=(F.ox+F.dx+(b.x0+b.x1)/2).toFixed(1)+'px';r.style.top=Math.max(64,F.oy+F.dy+b.y0-50).toFixed(1)+'px';$('sentUI').style.top=(F.oy+F.dy+b.y1+26).toFixed(1)+'px'}
+function finishFold(){$('foldHint').style.opacity=0;F.final=F.pieces;F.finalHist=F.hist.slice();placeRewrite();setTimeout(()=>$('noteTop').classList.add('show'),700);
+ setTimeout(()=>{const code=Array.from({length:7},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join('');G.link='https://secretpen.app/l/'+code;
+$('copyT').textContent='링크 복사하기';$('sentUI').classList.remove('hidden');
+  $('sentUI').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'})},700)}
+$('copyB').addEventListener('click',e=>{e.stopPropagation();const msg='비밀 편지가 도착했어요. 비밀펜으로 확인해보세요.\n'+G.link,done=()=>{$('copyT').textContent='복사했어요!';setTimeout(()=>$('copyT').textContent='링크 복사하기',2200)},fail=()=>toast('복사가 막혔어요');
+ try{navigator.clipboard.writeText(msg).then(done,()=>{fallbackCopy(msg)?done():fail()})}catch(_){fallbackCopy(msg)?done():fail()}});
+function fallbackCopy(t){try{const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();return ok}catch(_){return false}}
+
+/* unfold one crease: the folded flap swings back the way it came */
+function unfoldStep(D,cb){const h=F.hist.pop();if(!h){cb&&cb();return}rustle(D);const{before,stay,moving,S}=h,{P,d}=S;
+ F.pieces=stay;const els=syncPieces(stay.map(p=>({p})).concat(moving.map((p,i)=>({p,S,n:i}))));fit(before,D);
+ const n=Math.hypot(d[0],d[1]),sg=S.back?-1:1,ax=d[0]/n*sg,ay=d[1]/n*sg;
+ moving.forEach((p,i)=>{const el=els[stay.length+i];setFace(el,p.face==='front'?'back':'front');
+  el.animate([{transform:`rotate3d(${ax},${ay},0,180deg)`},{transform:`rotate3d(${ax},${ay},0,90deg)`,offset:.5},{transform:'rotate3d(0,0,1,0deg)'}],{duration:D,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  setTimeout(()=>setFace(el,p.face),D/2)});
+ setTimeout(()=>{F.pieces=before;F.step--;renderFold();cb&&cb()},D+20)}
+
+/* 다시 쓰기: open the note back up and keep writing on the same torn sheet */
+$('rewriteB').addEventListener('click',e=>{e.stopPropagation();if(F.busy)return;F.busy=true;$('noteTop').classList.remove('show');$('sentUI').classList.add('hidden');
+ const D=reduce?10:720,next=()=>{if(F.hist.length)unfoldStep(D,next);else setTimeout(backToEdit,120)};next()});
+function backToEdit(){page.getAnimations().forEach(a=>a.cancel());const bk=$('book');bk.getAnimations().forEach(a=>a.cancel());bk.classList.add('torn');bk.style.opacity='';page.style.opacity='';page.style.transform='';
+ setMode('write');F.busy=false;penState();setTimeout(()=>{ta.focus({preventScroll:true});const n=ta.value.length;ta.setSelectionRange(n,n)},350)}
+
+/* ---------- 4. read ---------- */
+/* 받는 사람(미리 보기): a bright room and a folded note. Tap tap to open it -- the page looks blank --
+   then the secret pen slides in and the light clicks off by itself. */
+function startRead(){stage.classList.add('reading');$('noteTop').classList.remove('show');$('sentUI').classList.add('hidden');
+ F.pieces=F.final;F.hist=F.finalHist.slice();F.step=NSTEP;renderFold();fit(F.pieces,0);
+ setMode('read');L.target=fb;$('glowText').textContent=G.letter;$('glowText').style.visibility='hidden';placeGlow();
+ placeRewrite();$('readHint').style.top=$('sentUI').style.top;$('readHint').classList.remove('hidden');$('readHint').style.opacity=0;requestAnimationFrame(()=>$('readHint').style.opacity=1)}
+$('previewB').addEventListener('click',e=>{e.stopPropagation();startRead()});
+function penSlideIn(cb){setOn(false);const r=srect(fb),T=[r.x+26+34,r.y+24+13],dd=DIST();L.x=T[0]-DIR.x*dd;L.y=T[1]-DIR.y*dd;const tx=L.x,ty=L.y,sx=tx+170,sy=ty+360,t0=performance.now(),D=1250;L.x=sx;L.y=sy;paint();stage.classList.add('penIn');lamp.tabIndex=0;
+ const st=now=>{if(mode!=='read')return;const u=Math.min(1,(now-t0)/D),k=1-Math.pow(1-u,3.2);L.x=sx+(tx-sx)*k;L.y=sy+(ty-sy)*k;paint();if(u<1)requestAnimationFrame(st);else cb&&cb()};requestAnimationFrame(st)}
+function opened(){$('readHint').classList.add('hidden');$('glowText').style.visibility='';placeGlow();
+ const showUI=()=>setTimeout(()=>{if(mode==='read')$('readUI').classList.remove('hidden')},1800);
+ if(stage.classList.contains('penIn')){showUI();return}
+ setTimeout(()=>penSlideIn(()=>{if(mode==='read'&&!stage.classList.contains('dark'))stage.classList.add('invite');showUI()}),450)}
+$('meToo').addEventListener('click',e=>{e.stopPropagation();click();dark.style.transition='opacity .8s cubic-bezier(.4,0,.2,1)';stage.classList.remove('reading','penIn','invite');goLight();$('glowText').style.visibility='';
+ F.pieces=F.final;F.hist=F.finalHist.slice();F.step=NSTEP;renderFold();fit(F.pieces,0);setMode('fold');$('foldHint').style.opacity=0;placeRewrite();
+ $('sentUI').classList.remove('hidden');$('noteTop').classList.add('show');setTimeout(()=>dark.style.transition='',900)});
+}
+</script>
+</body></html>
