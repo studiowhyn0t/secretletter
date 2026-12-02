@@ -21,6 +21,7 @@ button{font:inherit}
 #stage{position:relative;width:100%;max-width:480px;height:100vh;height:100dvh;min-height:640px;margin:0 auto;overflow:hidden;overflow:clip;background:#e7e2d8;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .34 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 #stage.title{cursor:pointer}
+.loading #lamp,.loading #beam,.loading #book,.loading #cord,.loading #glow,.loading .logo,.loading #dark,.loading #foldScene{visibility:hidden!important}
 #enterB{position:absolute;inset:0;z-index:6;border:0;padding:0;margin:0;background:transparent;cursor:pointer}
 #glowTitle{text-decoration:none}
 #glowTitle .by{pointer-events:auto;color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
@@ -54,8 +55,10 @@ button{font:inherit}
 #wPen .open{display:none}
 #wPen .capg{transition:opacity .01s}#wPen.nocap .capg{opacity:0}
 #wPen.writing .capped{display:none}#wPen.writing .open{display:block}
-#sendB{position:absolute;z-index:5;background:none;border:0;padding:6px 4px;min-height:44px;color:var(--ink);font-size:23px;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px;cursor:pointer;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s}
-#sendB.show{opacity:1;pointer-events:auto}
+#sendB{position:absolute;z-index:5;left:50%;bottom:34px;transform:translateX(-50%);background:none;border:0;padding:6px 10px;min-height:44px;color:var(--ink);font-size:23px;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px;cursor:pointer;white-space:nowrap;transition:opacity .3s}
+#sendB.empty{color:var(--mute)}
+#stage:not([data-mode=write]) #sendB{display:none}
+.kb #sendB{opacity:0;pointer-events:none}
 .logo{position:absolute;left:20px;top:22px;font-size:26px;line-height:26px;color:var(--mute);z-index:9;transition:opacity .5s;background:none;border:0;padding:0;text-align:left;cursor:pointer;pointer-events:none}
 .logo.live{pointer-events:auto}
 .logo span{display:block}.logo span+span{padding-left:14px}
@@ -145,10 +148,10 @@ button{font:inherit}
         <div id="mirror" aria-hidden="true"></div>
       </div>
       <div id="wPen" class="pen gone" aria-hidden="true"></div>
-      <button id="sendB" type="button">보내기</button>
     </div>
   </div>
 
+  <button id="sendB" type="button">보내기</button>
   <div id="foldScene" class="hidden">
     <button id="foldBox" type="button" aria-label="쪽지 한 번 접기"><div id="foldInner"></div></button>
     <div id="foldHint">톡 눌러서 한 번씩 접어요</div>
@@ -221,8 +224,8 @@ function tearClip(){const pts=['16px 0','100% 0','100% 100%'];let y=100;const se
 /* ---------- light ---------- */
 const lamp=$('lamp'),dark=$('dark'),glow=$('glow'),beamP=$('beamP');
 const L={x:0,y:0,on:true,drag:null,target:null};const ANG=-30*Math.PI/180,DIR={x:Math.sin(ANG),y:-Math.cos(ANG)};
-const RX=()=>mode==='title'?Math.min(96,stage.clientWidth*.25):mode==='read'?Math.min(74,stage.clientWidth*.19):Math.min(112,stage.clientWidth*.29),RY=()=>RX()*.86,DIST=()=>RX()*1.5;
-function grad(x,y){const rx=RX(),ry=RY();return L.on?`radial-gradient(ellipse ${rx}px ${ry}px at ${x}px ${y}px,rgba(125,138,255,.32) 0%,rgba(70,85,255,.58) 38%,rgba(30,40,220,.8) 70%,rgba(8,12,70,.82) 88%,rgba(6,10,40,.84) 100%)`:'rgba(6,10,40,.84)'}
+const RX=()=>Math.min(76,stage.clientWidth*.2),RY=()=>RX()*.8,DIST=()=>RX()*1.5;
+function grad(x,y){const rx=RX(),ry=RY();return L.on?`radial-gradient(ellipse ${rx}px ${ry}px at ${x}px ${y}px,rgba(120,150,255,.34) 0%,rgba(72,104,255,.46) 34%,rgba(44,70,240,.6) 60%,rgba(22,34,160,.78) 80%,rgba(9,14,56,.86) 100%)`:'rgba(9,14,56,.86)'}
 function placeGlow(){const t=L.target;if(!t)return;const r=srect(t);Object.assign(glow.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'})}
 function paintSpot(sx,sy){dark.style.background=grad(sx,sy);const gx=sx-(parseFloat(glow.style.left)||0),gy=sy-(parseFloat(glow.style.top)||0),m=`radial-gradient(ellipse ${RX()}px ${RY()}px at ${gx}px ${gy}px,#000 40%,rgba(0,0,0,.45) 75%,transparent 100%)`;glow.style.webkitMaskImage=m;glow.style.maskImage=m;
  if(stage.classList.contains('reading')&&stage.classList.contains('dark')){const fs=$('foldScene'),k=L.on?`radial-gradient(ellipse ${RX()}px ${RY()}px at ${sx}px ${sy}px,#000 30%,rgba(0,0,0,.55) 66%,rgba(0,0,0,.06) 100%),linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.06))`:'linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.06))';fs.style.webkitMaskImage=k;fs.style.maskImage=k}}
@@ -241,7 +244,7 @@ lamp.addEventListener('pointerup',e=>{const d=L.drag;L.drag=null;lamp.classList.
 lamp.addEventListener('pointercancel',()=>{L.drag=null;lamp.classList.remove('drag')});
 lamp.addEventListener('keydown',e=>{const k={ArrowLeft:[-18,0],ArrowRight:[18,0],ArrowUp:[0,-18],ArrowDown:[0,18]}[e.key];if(k){e.preventDefault();L.x+=k[0];L.y+=k[1];clampL();paint()}else if(e.key===' '){e.preventDefault();setOn(!L.on)}});
 function sizeSheet(){const bk=$('book'),pw=$('pageWrap'),H=bk.clientHeight,W=Math.round(Math.min(stage.clientWidth-48,H*.6));Object.assign(pw.style,{left:Math.round((stage.clientWidth-W)/2)+'px',right:'auto',width:W+'px'})}
-function tearNow(){sizeSheet();TP=tearPts(page.clientWidth,page.clientHeight);page.style.clipPath=`polygon(${TP.map(p=>p[0]+'px '+p[1]+'px').join(',')})`;page.classList.add('tearing');page.dataset.sz=page.clientWidth+'x'+page.clientHeight}
+function tearNow(){if(!$('book').clientHeight)return;sizeSheet();TP=tearPts(page.clientWidth,page.clientHeight);page.style.clipPath=`polygon(${TP.map(p=>p[0]+'px '+p[1]+'px').join(',')})`;page.classList.add('tearing');page.dataset.sz=page.clientWidth+'x'+page.clientHeight}
 requestAnimationFrame(tearNow);
 addEventListener('resize',()=>{if(mode!=='fold'&&mode!=='read'){sizeSheet();if(page.dataset.sz!==page.clientWidth+'x'+page.clientHeight)tearNow()}clampL();placeGlow();if(mode!=='title')paint();if(mode==='write')penState()});
 function goDark(target,text){L.target=target;$('glowText').textContent=text;placeGlow();stage.classList.add('dark');lamp.tabIndex=0;lampHome();setOn(false)}
@@ -258,7 +261,7 @@ function titleLoop(now){if(mode!=='title')return;const W=wp(),t=(now-t0)/1000;le
  while(tt>W[i].hold+MOVE){tt-=W[i].hold+MOVE;i++}
  const A=W[i].p,B=W[(i+1)%W.length].p;let x,y;if(tt<W[i].hold){x=A[0];y=A[1]}else{const u=ease((tt-W[i].hold)/MOVE);x=A[0]+(B[0]-A[0])*u;y=A[1]+(B[1]-A[1])*u}
  x+=Math.sin(t*1.3)*3;y+=Math.cos(t*1.1)*2;paintSpot(x,y);requestAnimationFrame(titleLoop)}
-function setMode(m){mode=m;stage.classList.toggle('title',m==='title');
+function setMode(m){mode=m;stage.dataset.mode=m;stage.classList.toggle('title',m==='title');
  $('enterB').classList.toggle('hidden',m!=='title');
  $('glowTitle').classList.toggle('hidden',m!=='title');$('glowText').classList.toggle('hidden',m==='title');$('ph').classList.toggle('hidden',m==='title');
  $('book').classList.toggle('hidden',m==='read');$('foldScene').classList.toggle('hidden',m!=='fold'&&m!=='read');
@@ -343,10 +346,8 @@ function penState(){if(mode!=='write')return;const focused=document.activeElemen
  if(show&&!penShown){penShown=true;wPen.style.transition='none';penAt(c.x,c.y+4,32,330);wPen.getBoundingClientRect();wPen.style.transition=''}
  if(!show)penShown=false;
  wPen.classList.toggle('gone',!show);
- sendB.classList.toggle('show',!dk&&!focused&&has);
+ sendB.classList.toggle('empty',!has);
  if(show)penAt(c.x,c.y+4,32,330);
- if(has){const pw=page.clientWidth,ph=page.clientHeight;let bx=c.x+46,by=c.y-24;if(bx>pw-84){bx=c.x-96;by=c.y+16}
-  bx=Math.max(10,Math.min(pw-84,bx));by=Math.max(4,Math.min(ph-50,by));sendB.style.left=bx+'px';sendB.style.top=by+'px'}
  kbFit()}
 /* keyboard: keep the line being written above the keyboard by sliding the notebook up */
 function kbFit(){const book=$('book'),vv=window.visualViewport;
@@ -383,7 +384,7 @@ function resetPage(){page.getAnimations().forEach(a=>a.cancel());ink.getAnimatio
 const G={link:'',letter:''};let TP=null;
 
 /* slow tear: one continuous peel from the gutter, then the sheet glides into the folding spot */
-sendB.addEventListener('click',e=>{e.stopPropagation();if(!ta.value.trim())return;G.letter=ta.value;sendB.classList.remove('show');wPen.classList.add('gone');penShown=false;
+sendB.addEventListener('click',e=>{e.stopPropagation();if(!ta.value.trim()){toast('편지를 먼저 적어요');return}ta.blur();G.letter=ta.value;sendB.classList.remove('show');wPen.classList.add('gone');penShown=false;
  startFold(false);return;
  tearSound(reduce?.3:4.05);
  const PW=page.clientWidth,PH=page.clientHeight;TP=tearPts(PW,PH);page.style.clipPath=`polygon(${TP.map(p=>p[0]+'px '+p[1]+'px').join(',')})`;page.classList.add('tearing');
@@ -497,7 +498,7 @@ function foldInstant(){for(const S of steps(F.W,F.H)){const{P,d}=S,stay=[],movin
   if(!moving.length){F.step++;continue}F.hist.push({before:F.pieces,stay:stay.slice(),moving,S});
   const flipped=moving.slice().reverse().map(p=>({pts:p.pts.map(q=>refl(q,P,d)),face:p.face==='front'?'back':'front'}));
   if(S.back){const tail=stay.filter(p=>S.over(cen(p.pts))),rest=stay.filter(p=>!S.over(cen(p.pts)));F.pieces=tail.concat(flipped,rest)}else F.pieces=stay.concat(flipped);F.step++}}
-function receive(text){G.receiver=true;G.letter=text;sizeSheet();tearNow();
+function receive(text){stage.classList.remove('loading');G.receiver=true;G.letter=text;sizeSheet();tearNow();
  const W=page.clientWidth,H=page.clientHeight,o=srect($('pageWrap'));NSTEP=steps(W,H).length;
  F={W,H,step:0,busy:false,ox:o.x,oy:o.y,hist:[],pieces:[{pts:TP.map(p=>[p[0],p[1]]),face:'front'}]};
  Object.assign(fb.style,{left:o.x+'px',top:o.y+'px',width:W+'px',height:H+'px',margin:'0'});fi.style.transformOrigin='0 0';
@@ -505,7 +506,7 @@ function receive(text){G.receiver=true;G.letter=text;sizeSheet();tearNow();
  $('foldHint').style.opacity=0;dark.style.transition='none';stage.classList.remove('dark');setOn(false);startRead();requestAnimationFrame(()=>requestAnimationFrame(()=>dark.style.transition=''))}
 (function boot(){const m=location.pathname.match(/^\/l\/([A-Za-z0-9_-]{4,40})/),h=location.hash.match(/^#t=([A-Za-z0-9_-]+)/);
  if(!m&&!h)return;
- stage.classList.remove('title');mode='loading';$('enterB').classList.add('hidden');$('glowTitle').classList.add('hidden');
+ dark.style.transition='none';stage.classList.remove('title','dark');stage.classList.add('loading');mode='loading';$('enterB').classList.add('hidden');$('glowTitle').classList.add('hidden');
  const go=t=>{if(document.fonts)document.fonts.ready.then(()=>receive(t));else receive(t)},fail=()=>{toast('편지를 찾지 못했어요');setTimeout(()=>location.href=location.origin+'/',1600)};
  if(h){try{go(b64u.dec(h[1]))}catch(_){fail()}return}
  fetch('/api/letter?id='+encodeURIComponent(m[1])).then(r=>r.ok?r.json():Promise.reject()).then(j=>typeof j.t==='string'?go(j.t):fail()).catch(fail)})();
@@ -515,7 +516,9 @@ function opened(){$('readHint').classList.add('hidden');$('glowText').style.visi
  const showUI=()=>setTimeout(()=>{if(mode==='read')$('readUI').classList.remove('hidden')},1800);
  if(stage.classList.contains('penIn')){showUI();return}
  setTimeout(()=>penSlideIn(()=>{if(mode==='read'&&!stage.classList.contains('dark'))stage.classList.add('invite');showUI()}),450)}
-$('meToo').addEventListener('click',e=>{e.stopPropagation();click();if(G.receiver){setTimeout(()=>location.href=location.origin+'/',180);return}dark.style.transition='opacity .8s cubic-bezier(.4,0,.2,1)';stage.classList.remove('reading','penIn','invite');goLight();$('glowText').style.visibility='';
+$('meToo').addEventListener('click',e=>{e.stopPropagation();click();if(G.receiver){G.receiver=false;try{history.replaceState(null,'','/')}catch(_){}
+  dark.style.transition='opacity 1.2s cubic-bezier(.4,0,.2,1)';stage.classList.remove('reading','penIn','invite');clearReadMask();goLight();$('glowText').style.visibility='';$('readUI').classList.add('hidden');
+  ta.value='';lastVal='';renderInk(false);page.style.opacity='';setMode('write');tearNow();cordAria();penState();setTimeout(()=>{dark.style.transition='';ta.focus({preventScroll:true})},900);return}dark.style.transition='opacity .8s cubic-bezier(.4,0,.2,1)';stage.classList.remove('reading','penIn','invite');goLight();$('glowText').style.visibility='';
  F.pieces=F.final;F.hist=F.finalHist.slice();F.step=NSTEP;renderFold();fit(F.pieces,0);setMode('fold');$('foldHint').style.opacity=0;placeRewrite();
  $('sentUI').classList.remove('hidden');$('noteTop').classList.add('show');setTimeout(()=>dark.style.transition='',900)});
 }
