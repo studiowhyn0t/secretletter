@@ -231,7 +231,11 @@ const RX=()=>Math.min(76,stage.clientWidth*.2),RY=()=>RX(),DIST=()=>RX()*1.5;
 /* Safari: nothing is redrawn while the light moves -- the dark room, the beam and the pen are fixed
    pictures that only slide (transform), and the glowing text keeps one mask that only shifts */
 const spot=$('spot');let SK='',BK='',BOX=null;
-function placeGlow(){const t=L.target;if(!t)return;const r=srect(t);Object.assign(glow.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'})}
+function placeGlow(){const t=L.target;if(!t)return;const r=srect(t);Object.assign(glow.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});fitTxt($('glowText'),r.h)}
+/* the reader's sheet can be shorter or narrower than the writer's (smaller phone, browser bars),
+   so the letter shrinks a little until its last line fits instead of being cut off */
+function fitTxt(el,h){el.style.fontSize=el.style.lineHeight='';if(!el.textContent||el.classList.contains('hidden')||!h)return;
+ for(let fs=20;fs>11&&el.scrollHeight>h+1;fs-=.5){el.style.fontSize=fs+'px';el.style.lineHeight=(fs*1.35).toFixed(2)+'px'}}
 function spotSetup(){const rx=RX(),ry=RY(),W=stage.clientWidth,H=stage.clientHeight,k=[rx,ry,W,H,L.on].join();if(k===SK)return;SK=k;
  const dx=W+rx+140,dy=H+ry+140;spot.dataset.dx=dx;spot.dataset.dy=dy;spot.style.width=2*dx+'px';spot.style.height=2*dy+'px';
  spot.style.background=L.on?`radial-gradient(ellipse ${rx}px ${ry}px at ${dx}px ${dy}px,rgba(125,138,255,.32) 0%,rgba(70,85,255,.58) 38%,rgba(30,40,220,.8) 70%,rgba(8,12,70,.82) 88%,rgba(6,10,40,.84) 100%)`:'rgba(6,10,40,.84)';
@@ -266,7 +270,7 @@ function sizeSheet(){const bk=$('book'),pw=$('pageWrap'),H=bk.clientHeight,W=Mat
 function tearNow(){if(!$('book').clientHeight)return;sizeSheet();TP=tearPts(page.clientWidth,page.clientHeight);page.style.clipPath=`polygon(${TP.map(p=>p[0]+'px '+p[1]+'px').join(',')})`;page.classList.add('tearing');page.dataset.sz=page.clientWidth+'x'+page.clientHeight}
 requestAnimationFrame(tearNow);
 addEventListener('resize',()=>{if(mode!=='fold'&&mode!=='read'){sizeSheet();if(page.dataset.sz!==page.clientWidth+'x'+page.clientHeight)tearNow()}clampL();placeGlow();if(mode!=='title')paint();if(mode==='write')penState()});
-function goDark(target,text){L.target=target;$('glowText').textContent=text;placeGlow();stage.classList.add('dark');lamp.tabIndex=0;lampHome();setOn(false)}
+function goDark(target,text){L.target=target;$('glowText').textContent=text;$('glowText').classList.remove('hidden');placeGlow();stage.classList.add('dark');lamp.tabIndex=0;lampHome();setOn(false)}
 function goLight(){stage.classList.remove('dark');lamp.tabIndex=stage.classList.contains('penIn')?0:-1;clearReadMask();cordAria()}
 function clearReadMask(){const fs=$('foldScene');fs.style.maskImage=fs.style.webkitMaskImage=''}
 function cordAria(){const dk=stage.classList.contains('dark'),c=$('cord');c.setAttribute('aria-label',dk?'조명 켜기':'조명 끄기');c.setAttribute('aria-pressed',String(dk))}
@@ -384,7 +388,7 @@ function kbFit(){const book=$('book'),vv=window.visualViewport;
 let kbT=0;
 if(window.visualViewport)for(const ev of['resize','scroll'])visualViewport.addEventListener(ev,()=>{clearTimeout(kbT);kbT=setTimeout(kbFit,120)});
 let composing=false,fitVal='';
-function overfull(){return ta.scrollHeight>ta.clientHeight+2}
+function overfull(){mir.textContent=ta.value+'\u200b';return mir.offsetHeight>page.clientHeight+1||ta.scrollHeight>ta.clientHeight+2}
 function onType(){if(!composing&&overfull()){ta.value=fitVal;toast('종이가 다 찼어요');lastVal=ta.value;renderInk(false);penState();return}
  if(!composing)fitVal=ta.value;if(ta.value!==lastVal)pencil();lastVal=ta.value;renderInk(false);penState()}
 ta.addEventListener('compositionstart',()=>{composing=true});
@@ -524,7 +528,7 @@ function backToEdit(){page.getAnimations().forEach(a=>a.cancel());const bk=$('bo
    then the secret pen slides in and the light clicks off by itself. */
 function startRead(){stage.classList.add('reading');$('noteTop').classList.remove('show');$('sentUI').classList.add('hidden');
  F.pieces=F.final;F.hist=F.finalHist.slice();F.step=NSTEP;renderFold();fit(F.pieces,0);
- setMode('read');L.target=fb;$('glowText').textContent=G.letter;$('glowText').style.visibility='hidden';placeGlow();
+ setMode('read');L.target=fb;$('glowText').textContent=G.letter;$('glowText').style.visibility='hidden';placeGlow();requestAnimationFrame(placeGlow);
  placeRewrite();$('readHint').style.top=$('sentUI').style.top;$('meToo').textContent=G.receiver?'나도 보내기':'미리 보기 끝내기';if(G.receiver)$('readUI').classList.remove('hidden');$('readHint').classList.remove('hidden');$('readHint').style.opacity=0;requestAnimationFrame(()=>$('readHint').style.opacity=1)}
 $('previewB').addEventListener('click',e=>{e.stopPropagation();startRead()});
 /* opened from a link: the note arrives already folded, in a bright room */
