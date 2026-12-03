@@ -529,9 +529,9 @@ function receive(text){stage.classList.remove('loading');G.receiver=true;G.lette
 function storageFull(){if(document.getElementById('spaceNote'))return;const d=document.createElement('div');d.id='spaceNote';
  d.style.cssText='position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:28px;background:rgba(10,10,12,.82);';
  d.innerHTML='<div style="max-width:340px;background:#f4efe4;color:#2b2a28;padding:30px 26px 24px;box-shadow:0 18px 50px rgba(0,0,0,.5);font-size:20px;line-height:1.6;text-align:center;word-break:keep-all">'
- +'<div style="font-size:26px;margin-bottom:12px">잠시 편지함이 가득 찼어요</div>'
- +'비밀편지는 무료 저장 공간으로 운영되고 있어요. 이번 달 공간이 다 차서 이 편지를 지금은 꺼낼 수 없어요.<br><br>편지는 사라지지 않았어요. <b>다음 달 초에 같은 링크로</b> 다시 열어 주세요.'
- +'<div style="margin-top:22px"><a href="/" style="color:#2b2a28;text-decoration:underline">새 편지 쓰러 가기</a></div></div>';
+ +'<div style="font-size:26px;margin-bottom:12px">이 편지는 잠시 꺼낼 수 없어요</div>'
+ +'비밀편지는 무료 저장 공간으로 운영되고 있어요. 이 편지가 담긴 예전 편지함이 이번 달 이용량을 다 써서 잠시 잠겼어요.<br><br>편지는 사라지지 않았어요. <b>다음 달 초에 같은 링크로</b> 다시 열어 주세요.<br><br>지금 새로 쓰는 편지는 새 편지함에 담겨서 잘 보내지고 열려요.'
+ +'<div style="margin-top:22px"><a href="/" style="color:#2b2a28;text-decoration:underline">답장 쓰러 가기</a></div></div>';
  document.body.appendChild(d)}
 
 function penSlideIn(cb){setOn(false);const r=srect(fb),T=[r.x+26+34,r.y+24+13],dd=DIST();L.x=T[0]-DIR.x*dd;L.y=T[1]-DIR.y*dd;const tx=L.x,ty=L.y,sx=tx+170,sy=ty+360,t0=performance.now(),D=1250;L.x=sx;L.y=sy;paint();stage.classList.add('penIn');lamp.tabIndex=0;
