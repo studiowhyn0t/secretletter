@@ -241,7 +241,10 @@ function lampHome(){const W=stage.clientWidth,H=stage.clientHeight;L.x=W*.66;L.y
 $('sw').addEventListener('click',e=>{e.stopPropagation();if(e.detail===0){setOn(!L.on);swUsed()}});
 lamp.addEventListener('pointerdown',e=>{e.preventDefault();lamp.setPointerCapture(e.pointerId);L.drag={ox:e.clientX-L.x,oy:e.clientY-L.y,sx:e.clientX,sy:e.clientY,sw:e.target.id==='sw',moved:false};lamp.classList.add('drag')});
 lamp.addEventListener('pointermove',e=>{if(!L.drag)return;if(Math.hypot(e.clientX-L.drag.sx,e.clientY-L.drag.sy)>7)L.drag.moved=true;if(!L.drag.moved)return;L.x=e.clientX-L.drag.ox;L.y=e.clientY-L.drag.oy;clampL();requestAnimationFrame(paint)});
-lamp.addEventListener('pointerup',e=>{const d=L.drag;L.drag=null;lamp.classList.remove('drag');if(d&&d.sw&&!d.moved){setOn(!L.on);swUsed()}});
+lamp.addEventListener('pointerup',e=>{const d=L.drag;L.drag=null;lamp.classList.remove('drag');if(!d||d.moved)return;
+ /* reader in a lit room: a tap anywhere on the pen turns the room dark and the pen on */
+ if(mode==='read'&&!stage.classList.contains('dark')){click();stage.classList.remove('invite');dark.style.transition='none';stage.classList.add('dark');lamp.tabIndex=0;setOn(true);swUsed();cordAria();placeGlow();paint();requestAnimationFrame(()=>requestAnimationFrame(()=>dark.style.transition=''));return}
+ if(d.sw){setOn(!L.on);swUsed()}});
 lamp.addEventListener('pointercancel',()=>{L.drag=null;lamp.classList.remove('drag')});
 lamp.addEventListener('keydown',e=>{const k={ArrowLeft:[-18,0],ArrowRight:[18,0],ArrowUp:[0,-18],ArrowDown:[0,18]}[e.key];if(k){e.preventDefault();L.x+=k[0];L.y+=k[1];clampL();paint()}else if(e.key===' '){e.preventDefault();setOn(!L.on)}});
 function sizeSheet(){const bk=$('book'),pw=$('pageWrap'),H=bk.clientHeight,W=Math.round(Math.min(stage.clientWidth-48,H*.6));Object.assign(pw.style,{left:Math.round((stage.clientWidth-W)/2)+'px',right:'auto',width:W+'px'})}
@@ -255,9 +258,10 @@ function cordAria(){const dk=stage.classList.contains('dark'),c=$('cord');c.setA
 
 /* ---------- 1. landing: a soft halo drifts over the page, never spilling sideways ---------- */
 const page=$('page');const t0=performance.now();L.target=page;
-function wp(){const u=[...document.querySelectorAll('#glowTitle .t1,#glowTitle .t2,#glowTitle .by')].map(srect),x0=Math.min(...u.map(q=>q.x)),x1=Math.max(...u.map(q=>q.x+q.w)),y0=Math.min(...u.map(q=>q.y)),y1=Math.max(...u.map(q=>q.y+q.h)),C=[(x0+x1)/2,(y0+y1)/2],w=RX()*.36,h=RY()*.3;
- return[{p:C,hold:1.10},{p:[C[0]-w,C[1]-h],hold:0.59},{p:C,hold:0.91},{p:[C[0]+w,C[1]+h*.9],hold:0.59},{p:C,hold:0.91},{p:[C[0]+w*.8,C[1]-h],hold:0.59},{p:C,hold:0.91},{p:[C[0]-w*.85,C[1]+h],hold:0.59}]}
-const MOVE=1.15,ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+/* landing: the light rests on the title, then drifts down to the credit, and back */
+function wp(){const c=sel=>{const u=[...document.querySelectorAll(sel)].map(srect),x0=Math.min(...u.map(q=>q.x)),x1=Math.max(...u.map(q=>q.x+q.w)),y0=Math.min(...u.map(q=>q.y)),y1=Math.max(...u.map(q=>q.y+q.h));return[(x0+x1)/2,(y0+y1)/2]};
+ return[{p:c('#glowTitle .t1,#glowTitle .t2'),hold:1.8},{p:c('#glowTitle .by'),hold:1.6}]}
+const MOVE=1.5,ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 function titleLoop(now){if(mode!=='title')return;const W=wp(),t=(now-t0)/1000;let total=0;for(const w of W)total+=w.hold+MOVE;let tt=t%total,i=0;
  while(tt>W[i].hold+MOVE){tt-=W[i].hold+MOVE;i++}
  const A=W[i].p,B=W[(i+1)%W.length].p;let x,y;if(tt<W[i].hold){x=A[0];y=A[1]}else{const u=ease((tt-W[i].hold)/MOVE);x=A[0]+(B[0]-A[0])*u;y=A[1]+(B[1]-A[1])*u}
