@@ -224,8 +224,8 @@ function tearClip(){const pts=['16px 0','100% 0','100% 100%'];let y=100;const se
 /* ---------- light ---------- */
 const lamp=$('lamp'),dark=$('dark'),glow=$('glow'),beamP=$('beamP');
 const L={x:0,y:0,on:true,drag:null,target:null};const ANG=-30*Math.PI/180,DIR={x:Math.sin(ANG),y:-Math.cos(ANG)};
-const RX=()=>Math.min(76,stage.clientWidth*.2),RY=()=>RX()*.8,DIST=()=>RX()*1.5;
-function grad(x,y){const rx=RX(),ry=RY();return L.on?`radial-gradient(ellipse ${rx}px ${ry}px at ${x}px ${y}px,rgba(120,150,255,.34) 0%,rgba(72,104,255,.46) 34%,rgba(44,70,240,.6) 60%,rgba(22,34,160,.78) 80%,rgba(9,14,56,.86) 100%)`:'rgba(9,14,56,.86)'}
+const RX=()=>Math.min(76,stage.clientWidth*.2),RY=()=>RX(),DIST=()=>RX()*1.5;
+function grad(x,y){const rx=RX(),ry=RY();return L.on?`radial-gradient(ellipse ${rx}px ${ry}px at ${x}px ${y}px,rgba(125,138,255,.32) 0%,rgba(70,85,255,.58) 38%,rgba(30,40,220,.8) 70%,rgba(8,12,70,.82) 88%,rgba(6,10,40,.84) 100%)`:'rgba(6,10,40,.84)'}
 function placeGlow(){const t=L.target;if(!t)return;const r=srect(t);Object.assign(glow.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'})}
 function paintSpot(sx,sy){dark.style.background=grad(sx,sy);const gx=sx-(parseFloat(glow.style.left)||0),gy=sy-(parseFloat(glow.style.top)||0),m=`radial-gradient(ellipse ${RX()}px ${RY()}px at ${gx}px ${gy}px,#000 40%,rgba(0,0,0,.45) 75%,transparent 100%)`;glow.style.webkitMaskImage=m;glow.style.maskImage=m;
  if(stage.classList.contains('reading')&&stage.classList.contains('dark')){const fs=$('foldScene'),k=L.on?`radial-gradient(ellipse ${RX()}px ${RY()}px at ${sx}px ${sy}px,#000 30%,rgba(0,0,0,.55) 66%,rgba(0,0,0,.06) 100%),linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.06))`:'linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.06))';fs.style.webkitMaskImage=k;fs.style.maskImage=k}}
@@ -433,7 +433,7 @@ function startFold(tilted){const W=page.clientWidth,H=page.clientHeight,o=srect(
   if(tilted)$('book').animate([{opacity:1},{opacity:0}],{duration:1400,easing:'ease-in-out',fill:'forwards'});
   setTimeout(()=>{fi.style.transition='';if(!F.touched)$('foldHint').style.opacity=1},tilted?1500:300)})}
 let NSTEP=6;
-function doFold(){const S=steps(F.W,F.H)[F.step];const D=F.q>0?520:1150;if(F.q>0)F.q--;rustle(D);
+function doFold(){const S=steps(F.W,F.H)[F.step];const D=F.q>0?520:1150;if(F.q>0)F.q--;
  if(S.t==='flip'){const gx=stage.clientWidth/2-F.ox,gy=stage.clientHeight*.42-F.oy;fb.style.transformOrigin=`${gx}px ${gy}px`;
   const an=fb.animate([{transform:'rotateY(0deg)'},{transform:'rotateY(90deg)',offset:.5},{transform:'rotateY(180deg)'}],{duration:D+150,easing:'cubic-bezier(.45,.05,.25,1)',fill:'forwards'});
   an.onfinish=()=>{F.pieces=F.pieces.slice().reverse().map(p=>({pts:p.pts.map(q=>[2*S.cx-q[0],q[1]]).reverse(),face:p.face==='front'?'back':'front'}));fi.style.transition='none';renderFold();fi.getBoundingClientRect();fi.style.transition='';an.cancel();F.step++;F.busy=false};return}
@@ -470,7 +470,7 @@ $('copyB').addEventListener('click',async e=>{e.stopPropagation();$('copyT').tex
 function fallbackCopy(t){try{const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();return ok}catch(_){return false}}
 
 /* unfold one crease: the folded flap swings back the way it came */
-function unfoldStep(D,cb){const h=F.hist.pop();if(!h){cb&&cb();return}rustle(D);const{before,stay,moving,S}=h,{P,d}=S;
+function unfoldStep(D,cb){const h=F.hist.pop();if(!h){cb&&cb();return}const{before,stay,moving,S}=h,{P,d}=S;
  F.pieces=stay;const els=syncPieces(stay.map(p=>({p})).concat(moving.map((p,i)=>({p,S,n:i}))));fit(before,D);
  const n=Math.hypot(d[0],d[1]),sg=S.back?-1:1,ax=d[0]/n*sg,ay=d[1]/n*sg;
  moving.forEach((p,i)=>{const el=els[stay.length+i];setFace(el,p.face==='front'?'back':'front');
