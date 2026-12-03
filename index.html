@@ -30,7 +30,8 @@ button{font:inherit}
 .shade{box-shadow:inset -14px -10px 24px -18px rgba(90,70,40,.18)}
 #book{position:absolute;left:0;right:0;top:128px;height:min(420px,calc(100% - 250px));transition:opacity .6s,transform .32s cubic-bezier(.3,.7,.3,1)}
 #book.torn .cover,#book.torn .lpage,#book.torn .under{display:none}
-#book.torn #pageWrap{filter:drop-shadow(0 8px 12px rgba(80,60,40,.16)) drop-shadow(0 1px 1px rgba(80,60,40,.12))}
+#pageShade{position:absolute;inset:0}
+#book.torn #pageShade{filter:drop-shadow(0 8px 12px rgba(80,60,40,.16)) drop-shadow(0 1px 1px rgba(80,60,40,.12))}
 .kb #cord,.kb .logo{opacity:0!important;pointer-events:none}
 #book.away{opacity:0;pointer-events:none}
 .cover{position:absolute;left:-60%;right:16px;top:-6px;bottom:-10px;background:#b99670;border-radius:5px;box-shadow:0 16px 30px rgba(80,60,40,.25)}
@@ -48,7 +49,7 @@ button{font:inherit}
 #mirror{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none}
 .ph{position:absolute;left:26px;top:24px;font-size:20px;line-height:27px;color:#a49a8d;pointer-events:none}
 .pen svg{display:block;width:100%;height:100%;overflow:visible}
-#wPen{position:absolute;width:64px;height:330px;transform-origin:50% 100%;pointer-events:none;z-index:4;filter:drop-shadow(9px 11px 7px rgba(70,50,30,.2));transition:left .1s,top .1s,transform .3s,opacity .35s}
+#wPen{position:absolute;width:64px;height:330px;will-change:transform;transform-origin:50% 100%;pointer-events:none;z-index:4;filter:drop-shadow(9px 11px 7px rgba(70,50,30,.2));transition:left .1s,top .1s,transform .3s,opacity .35s}
 #wPen.arrive{transition:left .5s cubic-bezier(.2,.7,.3,1),top .5s cubic-bezier(.2,.7,.3,1),opacity .4s}
 #wPen.gone{opacity:0}
 #wPen .capped,#wPen .open{position:absolute;inset:0}
@@ -74,19 +75,20 @@ button{font:inherit}
 .ulink.mute{color:var(--mute)}
 .ulink:focus-visible,#cord:focus-visible,.sw:focus-visible,#lamp:focus-visible,.linkzone:focus-visible,#sendB:focus-visible,#foldBox:focus-visible{outline:2px solid #6aa3d4;outline-offset:4px}
 /* dark + lamp */
-#dark{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .6s}
+#dark{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .6s;overflow:hidden}
+#spot{position:absolute;left:0;top:0;will-change:transform;background:rgba(6,10,40,.84)}
 .dark #dark{opacity:1}
 .dark #book,.dark #rPage{pointer-events:none}
 .dark .ph{visibility:hidden}
-#glow{position:absolute;z-index:7;pointer-events:none;color:#d9defc;text-shadow:0 0 2px rgba(205,212,255,.9),0 0 8px rgba(120,135,255,.4);opacity:0;transition:opacity .3s}
+#glow{position:absolute;z-index:7;pointer-events:none;color:#d9defc;text-shadow:0 0 2px rgba(205,212,255,.9),0 0 8px rgba(120,135,255,.4);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;opacity:0;transition:opacity .3s}
 .dark.on #glow{opacity:1}
 #glowTitle{position:absolute;left:0;right:0;top:30%;text-align:center}
 #glowTitle .t1,#glowTitle .t2{display:block;font-size:54px;line-height:56px}
 #glowTitle .t2{padding-left:60px}
 #glowTitle .by{display:block;margin-top:18px;padding-left:40px;font-size:19px;line-height:24px;opacity:.9}
-#beam{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;filter:blur(9px);opacity:0;transition:opacity .2s}
+#beam{position:absolute;left:0;top:0;overflow:visible;will-change:transform;z-index:7;pointer-events:none;filter:blur(9px);opacity:0;transition:opacity .2s}
 .dark.on #beam{opacity:1}
-#lamp{position:absolute;left:0;top:0;width:70px;height:364px;z-index:8;transform-origin:52% 0;cursor:grab;touch-action:none;opacity:0;pointer-events:none;transition:opacity .4s}
+#lamp{position:absolute;left:0;top:0;width:70px;height:364px;will-change:transform;z-index:8;transform-origin:52% 0;cursor:grab;touch-action:none;opacity:0;pointer-events:none;transition:opacity .4s}
 .dark #lamp{opacity:1;pointer-events:auto}
 .title #lamp,.title #beam,.entering #lamp,.entering #beam{display:none}
 #lamp.drag{cursor:grabbing}
@@ -142,12 +144,12 @@ button{font:inherit}
     <div class="lpage paper"></div>
     <div class="under paper shade"></div>
     <div id="pageWrap">
-      <div id="page" class="paper shade">
+      <div id="pageShade"><div id="page" class="paper shade">
         <div class="ph" id="ph">여기에 비밀 편지를 적어요.</div>
         <div id="ink" class="txt" aria-hidden="true"></div>
         <textarea id="ta" maxlength="400" aria-label="비밀 편지 쓰기" autocomplete="off" spellcheck="false" placeholder="편지"></textarea>
-        <div id="mirror" aria-hidden="true"></div>
-      </div>
+      </div></div>
+      <div id="mirror" aria-hidden="true"></div>
       <div id="wPen" class="pen gone" aria-hidden="true"></div>
     </div>
   </div>
@@ -165,7 +167,7 @@ button{font:inherit}
   <div id="rPage" class="rpage paper shade hidden"></div>
 
   <div class="pback" aria-hidden="true" style="position:absolute;left:0;top:0;width:3px;height:3px;opacity:.02;pointer-events:none"></div>
-  <div id="dark"></div>
+  <div id="dark"><div id="spot"></div></div>
   <svg id="beam" aria-hidden="true"><defs><linearGradient id="bg" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8b98ff" stop-opacity=".55"/><stop offset="1" stop-color="#3946ff" stop-opacity=".05"/></linearGradient></defs><polygon id="beamP" fill="url(#bg)"/></svg>
   <div id="glow"><div class="txt hidden" id="glowText"></div><div id="glowTitle"><span class="t1">비밀</span><span class="t2">편지</span><a class="by" id="byLink" href="https://www.instagram.com/studio.whynot/" target="_blank" rel="noopener">@studio.whynot</a></div></div>
   <div id="lamp" class="pen" tabindex="-1" role="slider" aria-label="비밀펜. 잡고 움직여서 비춰요. 방향키로도 움직여요">
@@ -226,13 +228,26 @@ function tearClip(){const pts=['16px 0','100% 0','100% 100%'];let y=100;const se
 const lamp=$('lamp'),dark=$('dark'),glow=$('glow'),beamP=$('beamP');
 const L={x:0,y:0,on:true,drag:null,target:null};const ANG=-30*Math.PI/180,DIR={x:Math.sin(ANG),y:-Math.cos(ANG)};
 const RX=()=>Math.min(76,stage.clientWidth*.2),RY=()=>RX(),DIST=()=>RX()*1.5;
-function grad(x,y){const rx=RX(),ry=RY();return L.on?`radial-gradient(ellipse ${rx}px ${ry}px at ${x}px ${y}px,rgba(125,138,255,.32) 0%,rgba(70,85,255,.58) 38%,rgba(30,40,220,.8) 70%,rgba(8,12,70,.82) 88%,rgba(6,10,40,.84) 100%)`:'rgba(6,10,40,.84)'}
+/* Safari: nothing is redrawn while the light moves -- the dark room, the beam and the pen are fixed
+   pictures that only slide (transform), and the glowing text keeps one mask that only shifts */
+const spot=$('spot');let SK='',BK='',BOX=null;
 function placeGlow(){const t=L.target;if(!t)return;const r=srect(t);Object.assign(glow.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'})}
-function paintSpot(sx,sy){dark.style.background=grad(sx,sy);const gx=sx-(parseFloat(glow.style.left)||0),gy=sy-(parseFloat(glow.style.top)||0),m=`radial-gradient(ellipse ${RX()}px ${RY()}px at ${gx}px ${gy}px,#000 40%,rgba(0,0,0,.45) 75%,transparent 100%)`;glow.style.webkitMaskImage=m;glow.style.maskImage=m;
- if(false){const fs=$('foldScene'),k=L.on?`radial-gradient(ellipse ${RX()}px ${RY()}px at ${sx}px ${sy}px,#000 30%,rgba(0,0,0,.55) 66%,rgba(0,0,0,.06) 100%),linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.06))`:'linear-gradient(rgba(0,0,0,.06),rgba(0,0,0,.06))';fs.style.webkitMaskImage=k;fs.style.maskImage=k}}
-function paint(){lamp.style.left=(L.x-lamp.offsetWidth*.52)+'px';lamp.style.top=L.y+'px';lamp.style.transform=`rotate(${ANG*180/Math.PI}deg)`;
+function spotSetup(){const rx=RX(),ry=RY(),W=stage.clientWidth,H=stage.clientHeight,k=[rx,ry,W,H,L.on].join();if(k===SK)return;SK=k;
+ const dx=W+rx+140,dy=H+ry+140;spot.dataset.dx=dx;spot.dataset.dy=dy;spot.style.width=2*dx+'px';spot.style.height=2*dy+'px';
+ spot.style.background=L.on?`radial-gradient(ellipse ${rx}px ${ry}px at ${dx}px ${dy}px,rgba(125,138,255,.32) 0%,rgba(70,85,255,.58) 38%,rgba(30,40,220,.8) 70%,rgba(8,12,70,.82) 88%,rgba(6,10,40,.84) 100%)`:'rgba(6,10,40,.84)';
+ const m=`radial-gradient(ellipse ${rx}px ${ry}px at ${rx}px ${ry}px,#000 40%,rgba(0,0,0,.45) 75%,transparent 100%)`,sz=`${2*rx}px ${2*ry}px`;
+ glow.style.webkitMaskImage=m;glow.style.maskImage=m;glow.style.webkitMaskSize=sz;glow.style.maskSize=sz}
+function paintSpot(sx,sy){spotSetup();spot.style.transform=`translate3d(${(sx-spot.dataset.dx).toFixed(1)}px,${(sy-spot.dataset.dy).toFixed(1)}px,0)`;
+ const rx=RX(),ry=RY(),mp=`${(sx-(parseFloat(glow.style.left)||0)-rx).toFixed(1)}px ${(sy-(parseFloat(glow.style.top)||0)-ry).toFixed(1)}px`;glow.style.webkitMaskPosition=mp;glow.style.maskPosition=mp}
+function beamSetup(){const d=DIST(),rx=RX()*.85,k=d+','+rx;if(k===BK)return;BK=k;const px=-DIR.y,py=DIR.x,sx=DIR.x*d,sy=DIR.y*d,
+  pts=[[-px*6,-py*6],[px*6,py*6],[sx+px*rx,sy+py*rx],[sx-px*rx,sy-py*rx]],pad=30,
+  x0=Math.min(...pts.map(p=>p[0]))-pad,y0=Math.min(...pts.map(p=>p[1]))-pad,x1=Math.max(...pts.map(p=>p[0]))+pad,y1=Math.max(...pts.map(p=>p[1]))+pad;
+ BOX={x0,y0};const b=$('beam');b.setAttribute('width',(x1-x0).toFixed(0));b.setAttribute('height',(y1-y0).toFixed(0));
+ beamP.setAttribute('points',pts.map(p=>[(p[0]-x0).toFixed(1),(p[1]-y0).toFixed(1)].join(',')).join(' '));
+ const g=$('bg');g.setAttribute('x1',-x0);g.setAttribute('y1',-y0);g.setAttribute('x2',sx-x0);g.setAttribute('y2',sy-y0)}
+function paint(){lamp.style.transform=`translate3d(${(L.x-lamp.offsetWidth*.52).toFixed(1)}px,${L.y.toFixed(1)}px,0) rotate(${ANG*180/Math.PI}deg)`;
  const d=DIST(),sx=L.x+DIR.x*d,sy=L.y+DIR.y*d;paintSpot(sx,sy);
- if(L.on){const px=-DIR.y,py=DIR.x,rx=RX()*.85;beamP.setAttribute('points',[[L.x-px*6,L.y-py*6],[L.x+px*6,L.y+py*6],[sx+px*rx,sy+py*rx],[sx-px*rx,sy-py*rx]].map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '));const g=$('bg');g.setAttribute('x1',L.x);g.setAttribute('y1',L.y);g.setAttribute('x2',sx);g.setAttribute('y2',sy)}}
+ if(L.on){beamSetup();$('beam').style.transform=`translate3d(${(L.x+BOX.x0).toFixed(1)}px,${(L.y+BOX.y0).toFixed(1)}px,0)`}}
 let hinted=false;try{hinted=localStorage.getItem('sp_sw')==='1'}catch(_){}if(hinted)stage.classList.add('hinted');
 function swUsed(){if(hinted)return;hinted=true;stage.classList.add('hinted');try{localStorage.setItem('sp_sw','1')}catch(_){}}
 function setOn(v){L.on=v;stage.classList.toggle('on',v);$('sw').setAttribute('aria-pressed',v);$('sw').setAttribute('aria-label',v?'비밀펜 불 끄기':'비밀펜 불 켜기');paint()}
@@ -262,7 +277,8 @@ const page=$('page');const t0=performance.now();L.target=page;
 function wp(){const c=sel=>{const u=[...document.querySelectorAll(sel)].map(srect),x0=Math.min(...u.map(q=>q.x)),x1=Math.max(...u.map(q=>q.x+q.w)),y0=Math.min(...u.map(q=>q.y)),y1=Math.max(...u.map(q=>q.y+q.h));return[(x0+x1)/2,(y0+y1)/2]};
  return[{p:c('#glowTitle .t1,#glowTitle .t2'),hold:1.8},{p:(()=>{const g=document.createRange(),S=stage.getBoundingClientRect();g.selectNodeContents(document.querySelector('#glowTitle .by'));const r=g.getBoundingClientRect();return[r.left-S.left+r.width/2,r.top-S.top+r.height/2]})(),hold:1.6}]}
 const MOVE=1.5,ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
-function titleLoop(now){if(mode!=='title')return;const W=wp(),t=(now-t0)/1000;let total=0;for(const w of W)total+=w.hold+MOVE;let tt=t%total,i=0;
+let WP=null,WPk='';
+function titleLoop(now){if(mode!=='title')return;const k=stage.clientWidth+'x'+stage.clientHeight;if(!WP||WPk!==k){WP=wp();WPk=k}const W=WP,t=(now-t0)/1000;let total=0;for(const w of W)total+=w.hold+MOVE;let tt=t%total,i=0;
  while(tt>W[i].hold+MOVE){tt-=W[i].hold+MOVE;i++}
  const A=W[i].p,B=W[(i+1)%W.length].p;let x,y;if(tt<W[i].hold){x=A[0];y=A[1]}else{const u=ease((tt-W[i].hold)/MOVE);x=A[0]+(B[0]-A[0])*u;y=A[1]+(B[1]-A[1])*u}
  x+=Math.sin(t*1.3)*3;y+=Math.cos(t*1.1)*2;paintSpot(x,y);requestAnimationFrame(titleLoop)}
@@ -367,11 +383,16 @@ function kbFit(){const book=$('book'),vv=window.visualViewport;
  shift=Math.round(shift);if(Math.abs(shift-cur)<2)return;book.dataset.shift=shift||'';book.style.transform=shift?`translateY(${-shift}px)`:'';stage.classList.toggle('kb',shift>0)}
 let kbT=0;
 if(window.visualViewport)for(const ev of['resize','scroll'])visualViewport.addEventListener(ev,()=>{clearTimeout(kbT);kbT=setTimeout(kbFit,120)});
-ta.addEventListener('input',()=>{if(ta.scrollHeight>ta.clientHeight+2){ta.value=lastVal;toast('종이가 다 찼어요');renderInk(false);return}
- if(ta.value!==lastVal)pencil();lastVal=ta.value;renderInk(false);penState()});
+let composing=false,fitVal='';
+function overfull(){return ta.scrollHeight>ta.clientHeight+2}
+function onType(){if(!composing&&overfull()){ta.value=fitVal;toast('종이가 다 찼어요');lastVal=ta.value;renderInk(false);penState();return}
+ if(!composing)fitVal=ta.value;if(ta.value!==lastVal)pencil();lastVal=ta.value;renderInk(false);penState()}
+ta.addEventListener('compositionstart',()=>{composing=true});
+ta.addEventListener('compositionend',()=>{composing=false;setTimeout(onType,0)});
+ta.addEventListener('input',e=>{if(e.isComposing)composing=true;onType()});
 for(const ev of['focus','blur','keyup','click','compositionend'])ta.addEventListener(ev,()=>requestAnimationFrame(penState));
 document.addEventListener('selectionchange',()=>{if(document.activeElement===ta&&!penAnim)penState()});
-if(document.fonts)document.fonts.ready.then(()=>penState());
+if(document.fonts)document.fonts.ready.then(()=>{WP=null;penState()});
 $('cord').addEventListener('click',e=>{e.stopPropagation();const c=$('cord');stage.classList.remove('invite');
  if(mode==='title'){enter();return}
  c.classList.add('pull');setTimeout(()=>c.classList.remove('pull'),230);
@@ -382,11 +403,11 @@ $('cord').addEventListener('click',e=>{e.stopPropagation();const c=$('cord');sta
  cordAria();penState()});
 function untear(){page.getAnimations().forEach(a=>a.cancel());$('book').getAnimations().forEach(a=>a.cancel());page.style.opacity='';page.style.transform='';$('book').style.opacity=''}
 $('logo').addEventListener('click',e=>{e.stopPropagation();if(!$('logo').classList.contains('live'))return;click();ta.blur();untear();
- ta.value='';lastVal='';renderInk(false);G.letter='';G.link=null;G.linkP=null;G.linkFor=null;$('sentUI').classList.add('hidden');$('noteTop').classList.remove('show');$('readUI').classList.add('hidden');$('foldHint').style.opacity=0;if(F)F.q=0;try{if(location.pathname!=='/')history.replaceState(null,'','/')}catch(_){}wPen.classList.add('gone');penShown=false;sendB.classList.remove('show');
+ ta.value='';lastVal='';fitVal='';renderInk(false);G.letter='';G.link=null;G.linkP=null;G.linkFor=null;$('sentUI').classList.add('hidden');$('noteTop').classList.remove('show');$('readUI').classList.add('hidden');$('foldHint').style.opacity=0;if(F)F.q=0;try{if(location.pathname!=='/')history.replaceState(null,'','/')}catch(_){}wPen.classList.add('gone');penShown=false;sendB.classList.remove('show');
  stage.classList.remove('reading','penIn','invite');clearReadMask();G.receiver=false;$('glowText').style.visibility='';if(F)F.busy=false;
  L.target=page;dark.style.transition='opacity 1.4s cubic-bezier(.4,0,.2,1)';setMode('title');stage.classList.add('dark');setOn(true);placeGlow();requestAnimationFrame(titleLoop);cordAria();
  setTimeout(()=>{dark.style.transition=''},1500)});
-function resetPage(){page.getAnimations().forEach(a=>a.cancel());ink.getAnimations().forEach(a=>a.cancel());page.classList.remove('tearing');$('book').getAnimations().forEach(a=>a.cancel());page.style.clipPath='';page.style.opacity='';page.style.transform='';$('book').style.opacity='';ta.value='';lastVal='';renderInk(false);penState()}
+function resetPage(){page.getAnimations().forEach(a=>a.cancel());ink.getAnimations().forEach(a=>a.cancel());page.classList.remove('tearing');$('book').getAnimations().forEach(a=>a.cancel());page.style.clipPath='';page.style.opacity='';page.style.transform='';$('book').style.opacity='';ta.value='';lastVal='';fitVal='';renderInk(false);penState()}
 const G={link:'',letter:''};let TP=null;
 
 /* slow tear: one continuous peel from the gutter, then the sheet glides into the folding spot */
@@ -542,7 +563,7 @@ function opened(){$('readHint').classList.add('hidden');$('glowText').style.visi
  setTimeout(()=>penSlideIn(()=>{if(mode==='read'&&!stage.classList.contains('dark'))stage.classList.add('invite');showUI()}),450)}
 $('meToo').addEventListener('click',e=>{e.stopPropagation();click();if(G.receiver){G.receiver=false;try{history.replaceState(null,'','/')}catch(_){}
   dark.style.transition='opacity 1.2s cubic-bezier(.4,0,.2,1)';stage.classList.remove('reading','penIn','invite');clearReadMask();goLight();$('glowText').style.visibility='';$('readUI').classList.add('hidden');
-  ta.value='';lastVal='';renderInk(false);page.style.opacity='';setMode('write');tearNow();cordAria();penState();setTimeout(()=>{dark.style.transition='';ta.focus({preventScroll:true})},900);return}dark.style.transition='opacity .8s cubic-bezier(.4,0,.2,1)';stage.classList.remove('reading','penIn','invite');goLight();$('glowText').style.visibility='';
+  ta.value='';lastVal='';fitVal='';renderInk(false);page.style.opacity='';setMode('write');tearNow();cordAria();penState();setTimeout(()=>{dark.style.transition='';ta.focus({preventScroll:true})},900);return}dark.style.transition='opacity .8s cubic-bezier(.4,0,.2,1)';stage.classList.remove('reading','penIn','invite');goLight();$('glowText').style.visibility='';
  F.pieces=F.final;F.hist=F.finalHist.slice();F.step=NSTEP;renderFold();fit(F.pieces,0);setMode('fold');$('foldHint').style.opacity=0;placeRewrite();
  $('sentUI').classList.remove('hidden');$('noteTop').classList.add('show');setTimeout(()=>dark.style.transition='',900)});
 }
