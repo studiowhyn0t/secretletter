@@ -167,7 +167,7 @@ button{font:inherit}
   <div class="pback" aria-hidden="true" style="position:absolute;left:0;top:0;width:3px;height:3px;opacity:.02;pointer-events:none"></div>
   <div id="dark"></div>
   <svg id="beam" aria-hidden="true"><defs><linearGradient id="bg" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8b98ff" stop-opacity=".55"/><stop offset="1" stop-color="#3946ff" stop-opacity=".05"/></linearGradient></defs><polygon id="beamP" fill="url(#bg)"/></svg>
-  <div id="glow"><div class="txt hidden" id="glowText"></div><div id="glowTitle"><span class="t1">비밀</span><span class="t2">편지</span><a class="by" id="byLink" href="https://www.instagram.com/studio.whynot/" target="_blank" rel="noopener">@studio.whynot 제작</a></div></div>
+  <div id="glow"><div class="txt hidden" id="glowText"></div><div id="glowTitle"><span class="t1">비밀</span><span class="t2">편지</span><a class="by" id="byLink" href="https://www.instagram.com/studio.whynot/" target="_blank" rel="noopener">@studio.whynot</a></div></div>
   <div id="lamp" class="pen" tabindex="-1" role="slider" aria-label="비밀펜. 잡고 움직여서 비춰요. 방향키로도 움직여요">
     <div class="led"></div><button class="sw" id="sw" type="button" aria-label="비밀펜 불 켜기" aria-pressed="true"></button>
   </div>
@@ -260,8 +260,7 @@ function cordAria(){const dk=stage.classList.contains('dark'),c=$('cord');c.setA
 const page=$('page');const t0=performance.now();L.target=page;
 /* landing: the light rests on the title, then drifts down to the credit, and back */
 function wp(){const c=sel=>{const u=[...document.querySelectorAll(sel)].map(srect),x0=Math.min(...u.map(q=>q.x)),x1=Math.max(...u.map(q=>q.x+q.w)),y0=Math.min(...u.map(q=>q.y)),y1=Math.max(...u.map(q=>q.y+q.h));return[(x0+x1)/2,(y0+y1)/2]};
- const b=srect(document.querySelector('#glowTitle .by')),r=RX()*.72,y=b.y+b.h/2;
- return[{p:c('#glowTitle .t1,#glowTitle .t2'),hold:1.8},{p:[Math.min(b.x+r,b.x+b.w/2),y],hold:.7},{p:[Math.max(b.x+b.w-r,b.x+b.w/2),y],hold:1.2}]}
+ return[{p:c('#glowTitle .t1,#glowTitle .t2'),hold:1.8},{p:(()=>{const g=document.createRange(),S=stage.getBoundingClientRect();g.selectNodeContents(document.querySelector('#glowTitle .by'));const r=g.getBoundingClientRect();return[r.left-S.left+r.width/2,r.top-S.top+r.height/2]})(),hold:1.6}]}
 const MOVE=1.5,ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
 function titleLoop(now){if(mode!=='title')return;const W=wp(),t=(now-t0)/1000;let total=0;for(const w of W)total+=w.hold+MOVE;let tt=t%total,i=0;
  while(tt>W[i].hold+MOVE){tt-=W[i].hold+MOVE;i++}
