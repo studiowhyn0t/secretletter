@@ -458,8 +458,15 @@ function placeRewrite(){const b=bbox(),r=$('noteTop');r.style.left=(F.ox+F.dx+(b
 /* links: short /l/<id> from the server; if that is out of reach the letter rides in the link itself */
 const SITE='https://secretpen.vercel.app';
 const b64u={enc:t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))};
+const B64={enc:u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
+async function openBox(j,k){const key=await crypto.subtle.importKey('raw',B64.dec(k),{name:'AES-GCM'},false,['decrypt']);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:B64.dec(j.iv)},key,B64.dec(j.c)))}
 function makeLink(text){if(G.linkFor===text&&G.linkP)return G.linkP;G.linkFor=text;
- G.linkP=fetch('/api/letter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({t:text})}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j.id)throw 0;return SITE+'/l/'+j.id}).catch(()=>SITE+'/#t='+b64u.enc(text));
+ /* end-to-end: the letter is locked here with a fresh key; the server keeps only the locked box,
+    and the key travels after '#' in the link, which browsers never send to the server */
+ G.linkP=(async()=>{const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),
+   ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(text))),raw=new Uint8Array(await crypto.subtle.exportKey('raw',key));
+  const r=await fetch('/api/letter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({c:B64.enc(ct),iv:B64.enc(iv)})});if(!r.ok)throw 0;const j=await r.json();if(!j.id)throw 0;
+  return SITE+'/l/'+j.id+'#'+B64.enc(raw)})().catch(()=>SITE+'/#t='+b64u.enc(text));
  G.linkP.then(l=>G.link=l);return G.linkP}
 function finishFold(){$('foldHint').style.opacity=0;F.final=F.pieces;F.finalHist=F.hist.slice();placeRewrite();setTimeout(()=>$('noteTop').classList.add('show'),700);makeLink(G.letter);
  setTimeout(()=>{
@@ -509,7 +516,8 @@ function receive(text){stage.classList.remove('loading');G.receiver=true;G.lette
  dark.style.transition='none';stage.classList.remove('title','dark');stage.classList.add('loading');mode='loading';$('enterB').classList.add('hidden');$('glowTitle').classList.add('hidden');
  const go=t=>{if(document.fonts)document.fonts.ready.then(()=>receive(t));else receive(t)},fail=()=>{toast('편지를 찾지 못했어요');setTimeout(()=>location.href=location.origin+'/',1600)};
  if(h){try{go(b64u.dec(h[1]))}catch(_){fail()}return}
- fetch('/api/letter?id='+encodeURIComponent(m[1])).then(r=>r.ok?r.json():Promise.reject()).then(j=>typeof j.t==='string'?go(j.t):fail()).catch(fail)})();
+ const k=location.hash.slice(1);
+ fetch('/api/letter?id='+encodeURIComponent(m[1])).then(r=>r.ok?r.json():Promise.reject()).then(async j=>{if(j.c&&j.iv&&k)go(await openBox(j,k));else if(typeof j.t==='string')go(j.t);else fail()}).catch(fail)})();
 function penSlideIn(cb){setOn(false);const r=srect(fb),T=[r.x+26+34,r.y+24+13],dd=DIST();L.x=T[0]-DIR.x*dd;L.y=T[1]-DIR.y*dd;const tx=L.x,ty=L.y,sx=tx+170,sy=ty+360,t0=performance.now(),D=1250;L.x=sx;L.y=sy;paint();stage.classList.add('penIn');lamp.tabIndex=0;
  const st=now=>{if(mode!=='read')return;const u=Math.min(1,(now-t0)/D),k=1-Math.pow(1-u,3.2);L.x=sx+(tx-sx)*k;L.y=sy+(ty-sy)*k;paint();if(u<1)requestAnimationFrame(st);else cb&&cb()};requestAnimationFrame(st)}
 function opened(){$('readHint').classList.add('hidden');$('glowText').style.visibility='';placeGlow();
