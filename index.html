@@ -76,7 +76,7 @@ button{font:inherit}
 .ulink:focus-visible,#cord:focus-visible,.sw:focus-visible,#lamp:focus-visible,.linkzone:focus-visible,#sendB:focus-visible,#foldBox:focus-visible{outline:2px solid #6aa3d4;outline-offset:4px}
 /* dark + lamp */
 #dark{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .6s;overflow:hidden}
-#spot{position:absolute;left:0;top:0;will-change:transform;background:rgba(6,10,40,.84)}
+#spot,#dark i{position:absolute;left:0;top:0;will-change:transform;background:rgba(6,10,40,.84)}
 .dark #dark{opacity:1}
 .dark #book,.dark #rPage{pointer-events:none}
 .dark .ph{visibility:hidden}
@@ -167,7 +167,7 @@ button{font:inherit}
   <div id="rPage" class="rpage paper shade hidden"></div>
 
   <div class="pback" aria-hidden="true" style="position:absolute;left:0;top:0;width:3px;height:3px;opacity:.02;pointer-events:none"></div>
-  <div id="dark"><div id="spot"></div></div>
+  <div id="dark"><div id="spot"></div><i></i><i></i><i></i><i></i></div>
   <svg id="beam" aria-hidden="true"><defs><linearGradient id="bg" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8b98ff" stop-opacity=".55"/><stop offset="1" stop-color="#3946ff" stop-opacity=".05"/></linearGradient></defs><polygon id="beamP" fill="url(#bg)"/></svg>
   <div id="glow"><div class="txt hidden" id="glowText"></div><div id="glowTitle"><span class="t1">비밀</span><span class="t2">편지</span><a class="by" id="byLink" href="https://www.instagram.com/studio.whynot/" target="_blank" rel="noopener">@studio.whynot</a></div></div>
   <div id="lamp" class="pen" tabindex="-1" role="slider" aria-label="비밀펜. 잡고 움직여서 비춰요. 방향키로도 움직여요">
@@ -236,13 +236,20 @@ function placeGlow(){const t=L.target;if(!t)return;const r=srect(t);Object.assig
    so the letter shrinks a little until its last line fits instead of being cut off */
 function fitTxt(el,h){el.style.fontSize=el.style.lineHeight='';if(!el.textContent||el.classList.contains('hidden')||!h)return;
  for(let fs=20;fs>11&&el.scrollHeight>h+1;fs-=.5){el.style.fontSize=fs+'px';el.style.lineHeight=(fs*1.35).toFixed(2)+'px'}}
-function spotSetup(){const rx=RX(),ry=RY(),W=stage.clientWidth,H=stage.clientHeight,k=[rx,ry,W,H,L.on].join();if(k===SK)return;SK=k;
- const dx=W+rx+140,dy=H+ry+140;spot.dataset.dx=dx;spot.dataset.dy=dy;spot.style.width=2*dx+'px';spot.style.height=2*dy+'px';
- spot.style.background=L.on?`radial-gradient(ellipse ${rx}px ${ry}px at ${dx}px ${dy}px,rgba(125,138,255,.32) 0%,rgba(70,85,255,.58) 38%,rgba(30,40,220,.8) 70%,rgba(8,12,70,.82) 88%,rgba(6,10,40,.84) 100%)`:'rgba(6,10,40,.84)';
+/* iPhone Safari drops oversized layers (they flash or show a stale frame), so the dark room is a small
+   light spot plus four plain dark panels around it -- plain colour panels cost no memory at any size */
+const dkI=[...dark.querySelectorAll('i')];let DK=null;
+function spotSetup(){const rx=Math.round(RX()),ry=Math.round(RY()),W=stage.clientWidth,H=stage.clientHeight,k=[rx,ry,W,H,L.on].join();if(k===SK)return;SK=k;
+ const P=200,BW=W+2*P,BH=H+2*P;DK={rx,ry,P,BW,BH};
+ spot.style.width=2*rx+'px';spot.style.height=2*ry+'px';
+ spot.style.background=L.on?`radial-gradient(ellipse ${rx}px ${ry}px at ${rx}px ${ry}px,rgba(125,138,255,.32) 0%,rgba(70,85,255,.58) 38%,rgba(30,40,220,.8) 70%,rgba(8,12,70,.82) 88%,rgba(6,10,40,.84) 100%)`:'rgba(6,10,40,.84)';
+ [[BW,BH],[BW,BH],[BW,2*ry],[BW,2*ry]].forEach(([w,h],i)=>{dkI[i].style.width=w+'px';dkI[i].style.height=h+'px'});
  const m=`radial-gradient(ellipse ${rx}px ${ry}px at ${rx}px ${ry}px,#000 40%,rgba(0,0,0,.45) 75%,transparent 100%)`,sz=`${2*rx}px ${2*ry}px`;
  glow.style.webkitMaskImage=m;glow.style.maskImage=m;glow.style.webkitMaskSize=sz;glow.style.maskSize=sz}
-function paintSpot(sx,sy){spotSetup();spot.style.transform=`translate3d(${(sx-spot.dataset.dx).toFixed(1)}px,${(sy-spot.dataset.dy).toFixed(1)}px,0)`;
- const rx=RX(),ry=RY(),mp=`${(sx-(parseFloat(glow.style.left)||0)-rx).toFixed(1)}px ${(sy-(parseFloat(glow.style.top)||0)-ry).toFixed(1)}px`;glow.style.webkitMaskPosition=mp;glow.style.maskPosition=mp}
+const tr=(el,x,y)=>{el.style.transform=`translate3d(${x}px,${y}px,0)`};
+function paintSpot(sx,sy){spotSetup();const{rx,ry,P,BW,BH}=DK,X=Math.round(sx-rx),Y=Math.round(sy-ry),w=2*rx,h=2*ry;
+ tr(spot,X,Y);tr(dkI[0],-P,Y-BH);tr(dkI[1],-P,Y+h);tr(dkI[2],X-BW,Y);tr(dkI[3],X+w,Y);
+ const mp=`${X-Math.round(parseFloat(glow.style.left)||0)}px ${Y-Math.round(parseFloat(glow.style.top)||0)}px`;glow.style.webkitMaskPosition=mp;glow.style.maskPosition=mp}
 function beamSetup(){const d=DIST(),rx=RX()*.85,k=d+','+rx;if(k===BK)return;BK=k;const px=-DIR.y,py=DIR.x,sx=DIR.x*d,sy=DIR.y*d,
   pts=[[-px*6,-py*6],[px*6,py*6],[sx+px*rx,sy+py*rx],[sx-px*rx,sy-py*rx]],pad=30,
   x0=Math.min(...pts.map(p=>p[0]))-pad,y0=Math.min(...pts.map(p=>p[1]))-pad,x1=Math.max(...pts.map(p=>p[0]))+pad,y1=Math.max(...pts.map(p=>p[1]))+pad;
