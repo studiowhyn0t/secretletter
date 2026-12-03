@@ -524,7 +524,16 @@ function receive(text){stage.classList.remove('loading');G.receiver=true;G.lette
  const go=t=>{if(document.fonts)document.fonts.ready.then(()=>receive(t));else receive(t)},fail=()=>{toast('편지를 찾지 못했어요');setTimeout(()=>location.href=location.origin+'/',1600)};
  if(h){try{go(b64u.dec(h[1]))}catch(_){fail()}return}
  const k=location.hash.slice(1);
- fetch('/api/letter?id='+encodeURIComponent(m[1])).then(r=>r.ok?r.json():Promise.reject()).then(async j=>{if(j.c&&j.iv&&k)go(await openBox(j,k));else if(typeof j.t==='string')go(j.t);else fail()}).catch(fail)})();
+ fetch('/api/letter?id='+encodeURIComponent(m[1])).then(r=>r.status===503?r.json().then(j=>Promise.reject(j&&j.error)):r.ok?r.json():Promise.reject()).then(async j=>{if(j.c&&j.iv&&k)go(await openBox(j,k));else if(typeof j.t==='string')go(j.t);else fail()}).catch(e=>e==='storage_full'?storageFull():fail())})();
+/* 무료 저장 공간이 다 찼을 때 안내 */
+function storageFull(){if(document.getElementById('spaceNote'))return;const d=document.createElement('div');d.id='spaceNote';
+ d.style.cssText='position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:28px;background:rgba(10,10,12,.82);';
+ d.innerHTML='<div style="max-width:340px;background:#f4efe4;color:#2b2a28;padding:30px 26px 24px;box-shadow:0 18px 50px rgba(0,0,0,.5);font-size:20px;line-height:1.6;text-align:center;word-break:keep-all">'
+ +'<div style="font-size:26px;margin-bottom:12px">잠시 편지함이 가득 찼어요</div>'
+ +'비밀편지는 무료 저장 공간으로 운영되고 있어요. 이번 달 공간이 다 차서 이 편지를 지금은 꺼낼 수 없어요.<br><br>편지는 사라지지 않았어요. <b>다음 달 초에 같은 링크로</b> 다시 열어 주세요.'
+ +'<div style="margin-top:22px"><a href="/" style="color:#2b2a28;text-decoration:underline">새 편지 쓰러 가기</a></div></div>';
+ document.body.appendChild(d)}
+
 function penSlideIn(cb){setOn(false);const r=srect(fb),T=[r.x+26+34,r.y+24+13],dd=DIST();L.x=T[0]-DIR.x*dd;L.y=T[1]-DIR.y*dd;const tx=L.x,ty=L.y,sx=tx+170,sy=ty+360,t0=performance.now(),D=1250;L.x=sx;L.y=sy;paint();stage.classList.add('penIn');lamp.tabIndex=0;
  const st=now=>{if(mode!=='read')return;const u=Math.min(1,(now-t0)/D),k=1-Math.pow(1-u,3.2);L.x=sx+(tx-sx)*k;L.y=sy+(ty-sy)*k;paint();if(u<1)requestAnimationFrame(st);else cb&&cb()};requestAnimationFrame(st)}
 function opened(){$('readHint').classList.add('hidden');$('glowText').style.visibility='';placeGlow();

@@ -39,12 +39,16 @@ function blobUrl(id) {
 
 async function readBlob(id) {
   // list()도 고급 요청이라, 정해진 주소로 바로 읽는다. 주소 규칙이 바뀌었을 때만 list()로 한 번 찾는다.
-  let r = blobUrl(id) ? await fetch(blobUrl(id)) : null;
-  if (!r || !r.ok) {
+  let r = null;
+  try { r = blobUrl(id) ? await fetch(blobUrl(id)) : null; } catch { r = null; }
+  if (r && r.status === 404) return null;
+  // 404가 아닌 실패(403 등)는 저장소가 한도 초과로 멈춘 경우
+  if (r && !r.ok) throw new Error('blob store suspended ' + r.status);
+  if (!r) {
     const { blobs } = await list({ prefix: `letters/${id}.json`, limit: 1 });
     if (!blobs.length) return null;
     r = await fetch(blobs[0].url);
-    if (!r.ok) return null;
+    if (!r.ok) throw new Error('blob read ' + r.status);
   }
   return r.json();
 }
@@ -81,6 +85,8 @@ export default async function handler(req, res) {
     res.setHeader('allow', 'GET, POST');
     return res.status(405).end();
   } catch (e) {
+    // 무료 저장 공간 한도 초과(Blob 정지·Upstash 한도) → 화면에 안내문을 띄우게 알려준다
+    if (/suspend|quota|limit|exceed|blob read 40[23]|blob store/i.test(String(e && (e.message || e.name) || ''))) return res.status(503).json({ error: 'storage_full' });
     return res.status(500).json({ error: 'server' });
   }
 }
