@@ -1,0 +1,4 @@
+.env*
+migrate-data.sql
+node_modules/
+.wrangler/

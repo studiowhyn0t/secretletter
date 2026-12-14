@@ -2,7 +2,13 @@
   "name": "secretletter",
   "private": true,
   "type": "module",
-  "dependencies": {
-    "@vercel/blob": "^1.0.0"
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "export-vercel": "node --env-file=.env.migrate scripts/export-vercel.mjs"
+  },
+  "devDependencies": {
+    "@vercel/blob": "^1.0.0",
+    "wrangler": "^4.0.0"
   }
 }

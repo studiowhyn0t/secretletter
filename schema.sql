@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS letters (
+  id      TEXT PRIMARY KEY,
+  data    TEXT NOT NULL,
+  created INTEGER NOT NULL
+);

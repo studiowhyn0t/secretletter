@@ -488,7 +488,7 @@ fb.addEventListener('click',e=>{e.stopPropagation();if(!F)return;if(F.busy){F.q=
  if(F.step>=NSTEP)return;F.busy=true;doFold()});
 function placeRewrite(){const b=bbox(),r=$('noteTop');r.style.left=(F.ox+F.dx+(b.x0+b.x1)/2).toFixed(1)+'px';r.style.top=Math.max(64,F.oy+F.dy+b.y0-50).toFixed(1)+'px';$('sentUI').style.top=(F.oy+F.dy+b.y1+26).toFixed(1)+'px'}
 /* links: short /l/<id> from the server; if that is out of reach the letter rides in the link itself */
-const SITE='https://secretpen.vercel.app';
+const SITE=location.origin;
 const b64u={enc:t=>btoa(String.fromCharCode(...new TextEncoder().encode(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))};
 const B64={enc:u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))};
 async function openBox(j,k){const key=await crypto.subtle.importKey('raw',B64.dec(k),{name:'AES-GCM'},false,['decrypt']);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:B64.dec(j.iv)},key,B64.dec(j.c)))}
