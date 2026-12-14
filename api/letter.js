@@ -53,6 +53,25 @@ async function readBlob(id) {
   return r.json();
 }
 
+
+// ── 이사용 임시 코드 (Cloudflare로 옮기고 나면 지움) ──
+// 잠긴 편지 상자(암호문)만 한 묶음씩 내보낸다. 열쇠는 링크 '#' 뒤에만 있어서 여기엔 없다.
+async function exportBatch(src, cursor) {
+  if (src === 'blob') {
+    const page = await list({ prefix: 'letters/', limit: 200, cursor: cursor && cursor !== '0' ? cursor : undefined });
+    const items = [];
+    for (const b of page.blobs) {
+      const id = b.pathname.replace(/^letters\//, '').replace(/\.json$/, '');
+      const r = await fetch(b.url);
+      if (r.ok) items.push([id, await r.text()]);
+    }
+    return { next: page.hasMore ? page.cursor : '0', items };
+  }
+  const [next, keys] = await redis('SCAN', cursor || '0', 'MATCH', 'sp:l:*', 'COUNT', '1000');
+  const vals = keys.length ? await redis('MGET', ...keys) : [];
+  return { next: String(next), items: keys.map((k, i) => [k.slice(5), vals[i]]).filter(x => x[1]) };
+}
+
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
   try {
@@ -71,6 +90,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ id });
     }
     if (req.method === 'GET') {
+      if (req.query.export) return res.status(200).json(await exportBatch(String(req.query.export), String(req.query.cursor || '0')));
       const id = String(req.query.id || '');
       if (!/^[A-Za-z0-9]{6,20}$/.test(id)) return res.status(400).json({ error: 'bad id' });
       let j = null;
