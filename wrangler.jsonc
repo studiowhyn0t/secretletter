@@ -13,8 +13,7 @@
     {
       "binding": "DB",
       "database_name": "secretpen",
-      // `npx wrangler d1 create secretpen` 하고 나온 database_id를 여기에 붙여넣기
-      "database_id": "PASTE_DATABASE_ID_HERE"
+      "database_id": "308e9242-7ea5-4694-9522-7434f516510f"
     }
   ]
 }
