@@ -49,6 +49,24 @@ async function handleLetter(req, env) {
   return new Response(null, { status: 405, headers: { allow: 'GET, POST' } });
 }
 
+
+// ── 이사용 임시 코드 (데이터 옮기고 나면 지움) ──
+// 옛 Vercel 서버의 /api/letter?export= 에서 암호문을 한 묶음씩 받아 D1에 넣는다.
+const OLD = 'https://secretpen.vercel.app/api/letter';
+async function handleImport(req, env) {
+  const url = new URL(req.url);
+  const src = url.searchParams.get('src') === 'blob' ? 'blob' : 'redis';
+  const cursor = url.searchParams.get('cursor') || '0';
+  const r = await fetch(`${OLD}?export=${src}&cursor=${encodeURIComponent(cursor)}`);
+  if (!r.ok) return json({ error: 'export ' + r.status }, 502);
+  const { next, items } = await r.json();
+  const ok = (items || []).filter(([id, data]) => /^[A-Za-z0-9]{6,20}$/.test(id) && typeof data === 'string' && data.length < 20000);
+  const stmt = env.DB.prepare('INSERT OR IGNORE INTO letters (id, data, created) VALUES (?1, ?2, ?3)');
+  const now = Date.now();
+  for (let i = 0; i < ok.length; i += 100) await env.DB.batch(ok.slice(i, i + 100).map(([id, data]) => stmt.bind(id, data, now)));
+  return json({ next, got: ok.length });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -60,6 +78,7 @@ export default {
         return json({ error: 'server' }, 500);
       }
     }
+    if (url.pathname === '/api/_import') return handleImport(req, env);
     return env.ASSETS.fetch(req);
   },
 };
